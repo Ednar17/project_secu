@@ -35,6 +35,7 @@ test('chaque script livré a le même arbre syntaxique que sa source', () => {
     const enTexte = (code) => JSON.stringify(parse(code, { ecmaVersion: 'latest', sourceType: 'module' }),
       (cle, v) => (cle === 'start' || cle === 'end' ? undefined : typeof v === 'bigint' || v instanceof RegExp ? String(v) : v));
     let entree = '';
+    process.stdin.setEncoding('utf8'); // Sinon un caractère coupé entre deux morceaux se perd.
     process.stdin.on('data', (m) => { entree += m; }).on('end', () => {
       process.stdout.write(JSON.stringify(JSON.parse(entree).filter(([, a, b]) => enTexte(a) !== enTexte(b)).map(([nom]) => nom)));
     });`;

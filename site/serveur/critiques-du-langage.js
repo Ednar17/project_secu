@@ -53,16 +53,27 @@ function estDuType(type, v) {
 /** Une panne, sans rien recopier de ce que dit l'autre serveur : elle finit dans la console. */
 const panne = (raison) => new Error(`Le serveur des critiques n’a pas donné la réponse attendue (${raison}).`);
 
-async function lireLeJson(reponse) {
+/** Le corps d'une réponse, tant que `signal` court : selon la version de Node, celui donné à fetch ne couvre pas toujours cette lecture. */
+async function lireLeJson(reponse, signal) {
+  signal.throwIfAborted();
   const morceaux = [];
   let taille = 0;
-  for await (const morceau of reponse.body) {
-    taille += morceau.length;
-    if (taille > OCTETS_MAX) {
-      throw panne('trop longue');
+  const lecteur = reponse.body.getReader();
+  const arreter = () => { lecteur.cancel(signal.reason).catch(() => {}); };
+  signal.addEventListener('abort', arreter, { once: true });
+  try {
+    for (let lu = await lecteur.read(); !lu.done; lu = await lecteur.read()) {
+      taille += lu.value.length;
+      if (taille > OCTETS_MAX) {
+        arreter();
+        throw panne('trop longue');
+      }
+      morceaux.push(lu.value);
     }
-    morceaux.push(morceau);
+  } finally {
+    signal.removeEventListener('abort', arreter);
   }
+  signal.throwIfAborted(); // Arrêtée, la lecture finit comme si la réponse était complète.
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(morceaux)));
 }
 
@@ -94,14 +105,15 @@ export function lecteurDesRoutes(port, { delai = DELAI } = {}) {
       if (chemin.includes(':') !== (id !== undefined) || ![id, apres].every((v) => v === undefined || estUneReference(v))) {
         throw new RangeError('Référence mal formée.');
       }
+      const signal = AbortSignal.timeout(delai);
       const reponse = await fetch(`http://127.0.0.1:${port}${chemin.replace(':oeuvre', id)}${apres === undefined ? '' : `?apres=${apres}`}`,
         { method: 'GET', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store',
-          headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(delai) });
+          headers: { Accept: 'application/json' }, signal });
       if (reponse.status !== 200 || !/^application\/json\b/.test(reponse.headers.get('content-type') ?? '')) {
         reponse.body?.cancel().catch(() => {});
         throw panne(reponse.status);
       }
-      return lirePage(await lireLeJson(reponse), LIGNES[ROUTES[route]], apres);
+      return lirePage(await lireLeJson(reponse, signal), LIGNES[ROUTES[route]], apres);
     },
   });
 }

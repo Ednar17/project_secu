@@ -4,6 +4,8 @@ import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import http from 'node:http';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 
 import { LIGNES, OCTETS_MAX, lecteurDesRoutes, lecteurDuLangage } from '../serveur/critiques-du-langage.js';
 import { creerSyntheses } from '../serveur/synthese/syntheses.js';
@@ -169,6 +171,14 @@ test('contre un vrai serveur : ni redirection, ni réponse trop longue, trop len
   await assert.rejects(appeler('GET /oeuvres'), { name: 'TimeoutError' });
   repondre = (r) => r.writeHead(200, enJson).write('{');
   await assert.rejects(appeler('GET /oeuvres'), { name: 'TimeoutError' });
+  // Le ramasse-miettes, qui passe quand il veut, ne doit pas emporter le délai avec la demande.
+  setFlagsFromString('--expose-gc');
+  const ramasser = setInterval(runInNewContext('gc'), 20);
+  try {
+    await assert.rejects(appeler('GET /oeuvres'), { name: 'TimeoutError' });
+  } finally {
+    clearInterval(ramasser);
+  }
 
   repondre = (r) => r.writeHead(200, { 'Content-Type': 'text/html' }).end(page);
   await assert.rejects(appeler('GET /oeuvres'), /attendue \(200\)/);
