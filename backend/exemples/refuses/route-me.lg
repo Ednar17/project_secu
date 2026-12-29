@@ -1,0 +1,5 @@
+// attendu: X001 ligne 4
+// Dans cette etape, le corps d'une route ne connait pas l'utilisateur : `me` y est refuse.
+route GET /moi -> Int {
+  return me
+}

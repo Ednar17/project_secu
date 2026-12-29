@@ -1,0 +1,37 @@
+// attendu: OK
+// Essai PG14 (EssaisPages.java) : le plus petit module qui rend une page. L'essai y echange les noms Note et User (quatre
+// lettres chacun) dans le module et dans le manifeste, sauf la ligne `badge` : un module qui rendrait la table des comptes page par
+// page, ce que ce compilateur n'ecrit pas et que l'hote doit refuser de lui-meme.
+type Password = Text<15..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+badge {
+  table: User
+  login: email
+  secret: password
+  session: 12 h
+  idle: 15 min
+  attempts: 5 per minute
+}
+
+table Note {
+  id: Id
+  titre: Text<1..200>
+
+  access read when always
+  access write when never
+  access delete when never
+}
+
+route GET /notes connected -> List<Note> {
+  return Note.all()
+}

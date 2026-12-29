@@ -1,0 +1,19 @@
+// attendu: T008 ligne 18
+// La route lit Note mais declare rendre des lignes de Tag : le resultat doit etre `List<Note>`.
+table Note {
+  id: Id
+  public: Bool
+  access read when public
+  access write when never
+  access delete when never
+}
+table Tag {
+  id: Id
+  public: Bool
+  access read when public
+  access write when never
+  access delete when never
+}
+route GET /notes -> List<Tag> {
+  return Note.all()
+}

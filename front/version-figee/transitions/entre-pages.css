@@ -1,0 +1,12 @@
+/* D'une page à l'autre, pour un site fait de plusieurs pages : le navigateur garde la photo de la page quittée, et la fond dans celle qui
+   arrive. Les DEUX pages chargent cette feuille, avec transitions.css, et sont du même site ; sinon la page change d'un coup, comme avant.
+
+   Elle est la PREMIÈRE de l'en-tête, avant tout script et toute autre feuille. Si une autre arrive avant elle, le navigateur lit une page
+   qui n'a rien demandé, et renonce pour de bon : sur un réseau lent, le passage disparaît, alors qu'il marche sur la machine de l'auteur.
+
+   C'est tout ce qu'il faut pour un fondu. entre-pages.js ajoute le sens (avancer, revenir) et l'image qui voyage.
+
+   « Moins de mouvement » : si le lecteur le demande, les durées de mouvements/jetons.css tombent à zéro, et rien ne se voit. */
+@view-transition {
+  navigation: auto;
+}

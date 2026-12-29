@@ -1,0 +1,178 @@
+// attendu: OK
+// Unisson, le site de critiques de films et de series (le dossier site du depot) : la forme
+// de ses donnees et ses routes, dans ce langage. A noter : 15 caracteres au moins au mot de passe, la suppression
+// par son chemin, une seule critique par oeuvre et par compte, un seul profil par compte et par pseudo (deux pseudos qui se
+// ressemblent n'en font qu'un), l'heure posee par la base.
+// Les commentaires sont en ASCII, comme ceux des exemples du langage.
+// Aucun texte sans taille maximale.
+
+type Titre = Text<1..300>
+type Court = Text<0..300>
+type Resume = Text<0..600>
+type Wikidata = Text<0..13>
+type Pseudo = Text<3..30>
+type MotDePasse = Text<15..200>
+// Une critique argumentee : 200 caracteres au moins (le sas du module refuse un texte plus court), 5 000 au plus.
+type Argument = Text<200..5000>
+// Le pour et le contre, en une ligne chacun ; vide quand il n'y a rien a dire (pas de champ facultatif). "Vide, ou 8
+// caracteres au moins" ne se dit pas dans un type : le serveur refait la regle.
+type Point = Text<0..140>
+type NoteGlobale = Int<1..10>
+// Un critere : de 1 a 10, ou 0 pour "pas d'avis" (le langage n'a pas encore de champ facultatif).
+type Critere = Int<0..10>
+// Une saison d'une serie, ou leur nombre ; 0 pour un film. "Pas plus que la serie n'en a" compare deux lignes : le
+// serveur refait la regle avec l'oeuvre lue dans la base (fauteDeSaison, site/regles.js).
+type Saison = Int<0..100>
+
+// Avec un bloc badge, la table User n'a que sa cle, l'identifiant et le secret (T021) : pas de champ d'autorite
+// (editeur, moderateur) sur le compte.
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<MotDePasse>
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+badge {
+  table: User
+  login: email
+  secret: password
+  session: 12 h
+  idle: 15 min
+  attempts: 5 per minute
+}
+
+// Le nom public d'un compte : la seule chose d'un compte que les autres voient (jamais l'adresse).
+table Profil {
+  id: Id
+  compte: Ref<User>
+  // `handle` : des lettres latines, des chiffres et des separateurs ; `Remi`, `remi`, `REMI` et `Rem1` sont un seul pseudo.
+  pseudo: Pseudo handle
+
+  // Un profil par compte, un compte par pseudo.
+  unique (compte)
+  unique (pseudo)
+
+  access read when always
+  access write when compte == me
+  access delete when compte == me
+}
+
+// Le catalogue : lu par tous, ecrit par personne depuis l'application. Un role d'editeur n'est pas exprimable
+// aujourd'hui : pas de champ d'autorite sur User avec le badge (T021), et une table Editeur a part serait un
+// `exists` qui ne parle pas de la ligne courante (S007). Le catalogue se charge donc hors du langage, par
+// l'administrateur de la base. Les listes (pays, genres, auteurs) sont rangees dans un texte en attendant un type
+// liste ou des tables de liaison.
+table Oeuvre {
+  id: Id
+  titre: Titre
+  titre_original: Titre
+  annee: Int<1870..2100>
+  // 0 : pas d'annee de fin (un film, ou une serie en cours).
+  annee_fin: Int<0..2100>
+  serie: Bool
+  saisons: Saison
+  // En minutes ; 0 : inconnue.
+  duree: Int<0..1000>
+  auteurs: Court
+  pays: Court
+  genres: Court
+  resume: Resume
+  // L'identifiant Wikidata (Q...), ou un texte vide.
+  wikidata: Wikidata
+
+  access read when always
+  access write when never
+  access delete when never
+}
+
+table Critique {
+  id: Id
+  oeuvre: Ref<Oeuvre>
+  auteur: Ref<User>
+  // La derniere saison que l'auteur dit avoir vue.
+  saison: Saison
+  note: NoteGlobale
+  scenario: Critere
+  interpretation: Critere
+  image_son: Critere
+  rythme: Critere
+  pour: Point
+  contre: Point
+  texte: Argument
+  divulgache: Bool
+  // L'heure de la creation, en secondes depuis 1970 (UTC) : la base la pose, ni le client ni la route ne la donnent.
+  posee: Int now
+  // L'heure de la derniere modification, 0 si la critique n'a jamais change : la base refuse toute modification sans elle.
+  modifiee: Int changed
+
+  // Une seule critique par oeuvre et par compte : la base refuse la seconde, meme envoyee au meme instant.
+  unique (oeuvre, auteur)
+
+  // Les critiques sont publiques ; seul l'auteur ecrit et supprime la sienne.
+  access read when always
+  access write when auteur == me
+  access delete when auteur == me
+}
+
+// Les creations d'un utilisateur connecte, sous le quota de l'hote (60 par heure).
+route POST /critiques connected (oeuvre: Ref<Oeuvre>, saison: Saison, note: NoteGlobale, scenario: Critere,
+    interpretation: Critere, image_son: Critere, rythme: Critere, pour: Point, contre: Point, texte: Argument,
+    divulgache: Bool) -> Ref<Critique> {
+  return Critique.create { oeuvre: oeuvre, auteur: me, saison: saison, note: note, scenario: scenario,
+    interpretation: interpretation, image_son: image_son, rythme: rythme, pour: pour, contre: contre, texte: texte,
+    divulgache: divulgache }
+}
+
+// L'auteur seul modifie sa critique : tout, sauf l'oeuvre, l'auteur et la date de creation. Celle d'un autre et une
+// critique absente ont la meme reponse, 404. Meme quota, et servie comme la suppression (--empreinte-des-regles).
+route PATCH /critiques/:id connected (id: Ref<Critique>, saison: Saison, note: NoteGlobale, scenario: Critere,
+    interpretation: Critere, image_son: Critere, rythme: Critere, pour: Point, contre: Point, texte: Argument,
+    divulgache: Bool) -> Ref<Critique> {
+  return Critique.update(id) { saison: saison, note: note, scenario: scenario, interpretation: interpretation,
+    image_son: image_son, rythme: rythme, pour: pour, contre: contre, texte: texte, divulgache: divulgache }
+}
+
+route POST /profils connected (pseudo: Pseudo) -> Ref<Profil> {
+  return Profil.create { compte: me, pseudo: pseudo }
+}
+
+// Servie par le serveur quand les regles de la base ont ete comparees (--empreinte-des-regles).
+route DELETE /critiques/:id connected (id: Ref<Critique>) -> Ref<Critique> {
+  return Critique.delete(id)
+}
+
+// Les lectures sans compte : servies page par page, parce que ces trois tables se lisent par `always`.
+route GET /oeuvres -> List<Oeuvre> {
+  return Oeuvre.all()
+}
+
+route GET /critiques -> List<Critique> {
+  return Critique.all()
+}
+
+route GET /profils -> List<Profil> {
+  return Profil.all()
+}
+
+// Les lectures filtrees : l'hote lie la valeur, l'uuid du chemin ou l'utilisateur de la session.
+route GET /oeuvres/:oeuvre/critiques (oeuvre: Ref<Oeuvre>) -> List<Critique> {
+  return Critique.where(oeuvre == oeuvre)
+}
+
+// Le profil public d'un compte : au plus un. Un compte inconnu et un compte sans profil ont la meme reponse, vide.
+route GET /comptes/:compte/profil (compte: Ref<User>) -> List<Profil> {
+  return Profil.where(compte == compte)
+}
+
+// Qui est connecte : son propre profil (son champ compte est son identifiant), vide tant qu'il n'en a pas cree.
+route GET /moi/profil connected -> List<Profil> {
+  return Profil.where(compte == me)
+}
+
+route GET /moi/critiques connected -> List<Critique> {
+  return Critique.where(auteur == me)
+}

@@ -1,0 +1,82 @@
+/* Les motifs animés des affiches (animation.js) : dessinés ici, sans aucune image. Seuls bougent translate, scale, rotate et opacity.
+   Chaque image clé dit d'où l'on part : sans mouvement, ou hors de l'écran, l'affiche est entière et fixe. Ces boucles sans fin sont
+   propres aux affiches ; le reste du site n'en a pas (styles.css). */
+
+.affiche { --grain: oklch(0.95 0.03 90); }
+
+.motif { position: absolute; inset: 0; overflow: clip; color: var(--grain); pointer-events: none; }
+.motif-a, .motif-b, .motif-bandes { position: absolute; display: block; top: 0; left: 0; }
+.miroir-0 { scale: 1; } .miroir-1 { scale: -1 1; }
+.allure-0 { --allure: 1; } .allure-1 { --allure: 1.25; } .allure-2 { --allure: 1.5; } .allure-3 { --allure: 1.8; }
+.retard-0 { --retard: 0s; } .retard-1 { --retard: -2.3s; } .retard-2 { --retard: -5.1s; } .retard-3 { --retard: -8.7s; }
+.semis-0 { --dx: 0cqi; } .semis-1 { --dx: -4cqi; } .semis-2 { --dx: -9cqi; } .semis-3 { --dx: -13cqi; }
+.motif-a { margin-left: var(--dx); }
+.motif-b { margin-left: calc(var(--dx) * -1); }
+
+/* Seul ce qui est à l'écran, ou sous le pointeur, bouge. */
+:is(.affiche.a-l-ecran, .affiche:hover, .carte:hover .affiche) > .motif > span { animation: var(--boucle, none); }
+
+/* Étoiles : deux plans qui glissent de côté, à deux vitesses. */
+.motif-etoiles .motif-a { width: 1.4cqi; height: 1.4cqi; border-radius: 50%; box-shadow: 4cqi 9cqi 0 0 currentcolor, 17cqi 57cqi 0 0 currentcolor, 29cqi 31cqi 0 0 currentcolor, 38cqi 118cqi 0 0 currentcolor, 44cqi 79cqi 0 0 currentcolor, 12cqi 136cqi 0 0 currentcolor, 33cqi 96cqi 0 0 currentcolor, 47cqi 12cqi 0 0 currentcolor, 54cqi 9cqi 0 0 currentcolor, 67cqi 57cqi 0 0 currentcolor, 79cqi 31cqi 0 0 currentcolor, 88cqi 118cqi 0 0 currentcolor, 94cqi 79cqi 0 0 currentcolor, 62cqi 136cqi 0 0 currentcolor, 83cqi 96cqi 0 0 currentcolor, 97cqi 12cqi 0 0 currentcolor, 104cqi 9cqi 0 0 currentcolor, 117cqi 57cqi 0 0 currentcolor, 129cqi 31cqi 0 0 currentcolor, 138cqi 118cqi 0 0 currentcolor, 144cqi 79cqi 0 0 currentcolor, 112cqi 136cqi 0 0 currentcolor, 133cqi 96cqi 0 0 currentcolor, 147cqi 12cqi 0 0 currentcolor, 154cqi 9cqi 0 0 currentcolor, 167cqi 57cqi 0 0 currentcolor, 179cqi 31cqi 0 0 currentcolor, 188cqi 118cqi 0 0 currentcolor, 194cqi 79cqi 0 0 currentcolor, 162cqi 136cqi 0 0 currentcolor, 183cqi 96cqi 0 0 currentcolor, 197cqi 12cqi 0 0 currentcolor; --boucle: motif-derive calc(14s * var(--allure)) linear var(--retard) infinite; }
+.motif-etoiles .motif-b { width: 0.7cqi; height: 0.7cqi; margin-top: 7cqi; opacity: 0.6; box-shadow: 4cqi 9cqi 0 0 currentcolor, 17cqi 57cqi 0 0 currentcolor, 29cqi 31cqi 0 0 currentcolor, 38cqi 118cqi 0 0 currentcolor, 44cqi 79cqi 0 0 currentcolor, 12cqi 136cqi 0 0 currentcolor, 33cqi 96cqi 0 0 currentcolor, 47cqi 12cqi 0 0 currentcolor, 54cqi 9cqi 0 0 currentcolor, 67cqi 57cqi 0 0 currentcolor, 79cqi 31cqi 0 0 currentcolor, 88cqi 118cqi 0 0 currentcolor, 94cqi 79cqi 0 0 currentcolor, 62cqi 136cqi 0 0 currentcolor, 83cqi 96cqi 0 0 currentcolor, 97cqi 12cqi 0 0 currentcolor, 104cqi 9cqi 0 0 currentcolor, 117cqi 57cqi 0 0 currentcolor, 129cqi 31cqi 0 0 currentcolor, 138cqi 118cqi 0 0 currentcolor, 144cqi 79cqi 0 0 currentcolor, 112cqi 136cqi 0 0 currentcolor, 133cqi 96cqi 0 0 currentcolor, 147cqi 12cqi 0 0 currentcolor, 154cqi 9cqi 0 0 currentcolor, 167cqi 57cqi 0 0 currentcolor, 179cqi 31cqi 0 0 currentcolor, 188cqi 118cqi 0 0 currentcolor, 194cqi 79cqi 0 0 currentcolor, 162cqi 136cqi 0 0 currentcolor, 183cqi 96cqi 0 0 currentcolor, 197cqi 12cqi 0 0 currentcolor; --boucle: motif-derive calc(27s * var(--allure)) linear var(--retard) infinite; }
+
+/* Pluie : des traits fins qui tombent, un peu penchés. */
+.motif-pluie .motif-a, .motif-pluie .motif-b { width: 0.6cqi; height: 7cqi; rotate: 8deg; transform-origin: 0 0; opacity: 0.55; box-shadow: 6cqi 4cqi 0 0 currentcolor, 31cqi 22cqi 0 0 currentcolor, 52cqi 39cqi 0 0 currentcolor, 71cqi 11cqi 0 0 currentcolor, 88cqi 31cqi 0 0 currentcolor, 19cqi 46cqi 0 0 currentcolor, 63cqi 27cqi 0 0 currentcolor, 95cqi 48cqi 0 0 currentcolor, 6cqi 54cqi 0 0 currentcolor, 31cqi 72cqi 0 0 currentcolor, 52cqi 89cqi 0 0 currentcolor, 71cqi 61cqi 0 0 currentcolor, 88cqi 81cqi 0 0 currentcolor, 19cqi 96cqi 0 0 currentcolor, 63cqi 77cqi 0 0 currentcolor, 95cqi 98cqi 0 0 currentcolor, 6cqi 104cqi 0 0 currentcolor, 31cqi 122cqi 0 0 currentcolor, 52cqi 139cqi 0 0 currentcolor, 71cqi 111cqi 0 0 currentcolor, 88cqi 131cqi 0 0 currentcolor, 19cqi 146cqi 0 0 currentcolor, 63cqi 127cqi 0 0 currentcolor, 95cqi 148cqi 0 0 currentcolor, 6cqi 154cqi 0 0 currentcolor, 31cqi 172cqi 0 0 currentcolor, 52cqi 189cqi 0 0 currentcolor, 71cqi 161cqi 0 0 currentcolor, 88cqi 181cqi 0 0 currentcolor, 19cqi 196cqi 0 0 currentcolor, 63cqi 177cqi 0 0 currentcolor, 95cqi 198cqi 0 0 currentcolor, 6cqi 204cqi 0 0 currentcolor, 31cqi 222cqi 0 0 currentcolor, 52cqi 239cqi 0 0 currentcolor, 71cqi 211cqi 0 0 currentcolor, 88cqi 231cqi 0 0 currentcolor, 19cqi 246cqi 0 0 currentcolor, 63cqi 227cqi 0 0 currentcolor, 95cqi 248cqi 0 0 currentcolor; --boucle: motif-chute calc(1.6s * var(--allure)) linear var(--retard) infinite; }
+.motif-pluie .motif-b { left: 9cqi; height: 4cqi; opacity: 0.3; --boucle: motif-chute calc(2.4s * var(--allure)) linear var(--retard) infinite; }
+
+/* Poussière : des grains qui passent au ras du sol, sur deux plans. */
+.motif-poussiere .motif-a { top: 70cqi; width: 1.1cqi; height: 0.7cqi; border-radius: 50%; opacity: 0.45; box-shadow: 8cqi 12cqi 0 0 currentcolor, 27cqi 30cqi 0 0 currentcolor, 41cqi 6cqi 0 0 currentcolor, 58cqi 12cqi 0 0 currentcolor, 77cqi 30cqi 0 0 currentcolor, 91cqi 6cqi 0 0 currentcolor, 108cqi 12cqi 0 0 currentcolor, 127cqi 30cqi 0 0 currentcolor, 141cqi 6cqi 0 0 currentcolor, 158cqi 12cqi 0 0 currentcolor, 177cqi 30cqi 0 0 currentcolor, 191cqi 6cqi 0 0 currentcolor; --boucle: motif-derive calc(17s * var(--allure)) linear var(--retard) infinite; }
+.motif-poussiere .motif-b { top: 96cqi; width: 1.6cqi; height: 0.9cqi; border-radius: 50%; opacity: 0.6; box-shadow: 3cqi 4cqi 0 0 currentcolor, 15.5cqi 22cqi 0 0 currentcolor, 26cqi 39cqi 0 0 currentcolor, 35.5cqi 11cqi 0 0 currentcolor, 44cqi 31cqi 0 0 currentcolor, 9.5cqi 46cqi 0 0 currentcolor, 31.5cqi 27cqi 0 0 currentcolor, 47.5cqi 48cqi 0 0 currentcolor, 53cqi 4cqi 0 0 currentcolor, 65.5cqi 22cqi 0 0 currentcolor, 76cqi 39cqi 0 0 currentcolor, 85.5cqi 11cqi 0 0 currentcolor, 94cqi 31cqi 0 0 currentcolor, 59.5cqi 46cqi 0 0 currentcolor, 81.5cqi 27cqi 0 0 currentcolor, 97.5cqi 48cqi 0 0 currentcolor, 103cqi 4cqi 0 0 currentcolor, 115.5cqi 22cqi 0 0 currentcolor, 126cqi 39cqi 0 0 currentcolor, 135.5cqi 11cqi 0 0 currentcolor, 144cqi 31cqi 0 0 currentcolor, 109.5cqi 46cqi 0 0 currentcolor, 131.5cqi 27cqi 0 0 currentcolor, 147.5cqi 48cqi 0 0 currentcolor, 153cqi 4cqi 0 0 currentcolor, 165.5cqi 22cqi 0 0 currentcolor, 176cqi 39cqi 0 0 currentcolor, 185.5cqi 11cqi 0 0 currentcolor, 194cqi 31cqi 0 0 currentcolor, 159.5cqi 46cqi 0 0 currentcolor, 181.5cqi 27cqi 0 0 currentcolor, 197.5cqi 48cqi 0 0 currentcolor; --boucle: motif-derive calc(9s * var(--allure)) linear var(--retard) infinite; }
+
+/* Braises : des points chauds qui montent. */
+.motif-braises .motif-a, .motif-braises .motif-b { width: 1.8cqi; height: 1.8cqi; border-radius: 50%; color: oklch(0.76 0.17 55); box-shadow: 6cqi 4cqi 0 0 currentcolor, 31cqi 22cqi 0 0 currentcolor, 52cqi 39cqi 0 0 currentcolor, 71cqi 11cqi 0 0 currentcolor, 88cqi 31cqi 0 0 currentcolor, 19cqi 46cqi 0 0 currentcolor, 63cqi 27cqi 0 0 currentcolor, 95cqi 48cqi 0 0 currentcolor, 6cqi 54cqi 0 0 currentcolor, 31cqi 72cqi 0 0 currentcolor, 52cqi 89cqi 0 0 currentcolor, 71cqi 61cqi 0 0 currentcolor, 88cqi 81cqi 0 0 currentcolor, 19cqi 96cqi 0 0 currentcolor, 63cqi 77cqi 0 0 currentcolor, 95cqi 98cqi 0 0 currentcolor, 6cqi 104cqi 0 0 currentcolor, 31cqi 122cqi 0 0 currentcolor, 52cqi 139cqi 0 0 currentcolor, 71cqi 111cqi 0 0 currentcolor, 88cqi 131cqi 0 0 currentcolor, 19cqi 146cqi 0 0 currentcolor, 63cqi 127cqi 0 0 currentcolor, 95cqi 148cqi 0 0 currentcolor, 6cqi 154cqi 0 0 currentcolor, 31cqi 172cqi 0 0 currentcolor, 52cqi 189cqi 0 0 currentcolor, 71cqi 161cqi 0 0 currentcolor, 88cqi 181cqi 0 0 currentcolor, 19cqi 196cqi 0 0 currentcolor, 63cqi 177cqi 0 0 currentcolor, 95cqi 198cqi 0 0 currentcolor; --boucle: motif-chute calc(8s * var(--allure)) linear var(--retard) infinite reverse; }
+.motif-braises .motif-b { left: 13cqi; width: 0.9cqi; height: 0.9cqi; opacity: 0.6; --boucle: motif-chute calc(12s * var(--allure)) linear var(--retard) infinite reverse; }
+
+/* Brume : deux nappes lentes, qui se croisent. */
+.motif-brume .motif-a, .motif-brume .motif-b { top: 92cqi; left: -30cqi; width: 120cqi; height: 24cqi; border-radius: 50%; background: currentcolor; opacity: 0.14; box-shadow: 40cqi 26cqi 0 0 currentcolor; --boucle: motif-va-et-vient calc(11s * var(--allure)) ease-in-out var(--retard) infinite alternate; }
+.motif-brume .motif-b { top: 74cqi; left: 20cqi; width: 90cqi; height: 14cqi; opacity: 0.1; --boucle: motif-va-et-vient calc(17s * var(--allure)) ease-in-out var(--retard) infinite alternate-reverse; }
+
+/* Lueurs : des points qui respirent, en deux groupes. */
+.motif-lucioles .motif-a, .motif-lucioles .motif-b { width: 2.4cqi; height: 2.4cqi; border-radius: 50%; color: oklch(0.91 0.15 100); box-shadow: 14cqi 30cqi 0 0 currentcolor, 72cqi 18cqi 0 0 currentcolor, 58cqi 70cqi 0 0 currentcolor, 24cqi 104cqi 0 0 currentcolor, 82cqi 126cqi 0 0 currentcolor; --boucle: motif-souffle calc(3.5s * var(--allure)) ease-in-out var(--retard) infinite alternate; }
+.motif-lucioles .motif-b { left: 9cqi; top: 17cqi; --boucle: motif-va-et-vient calc(5s * var(--allure)) ease-in-out var(--retard) infinite alternate; }
+
+/* Pétales : qui tombent en se balançant. */
+.motif-petales .motif-a, .motif-petales .motif-b { width: 3.4cqi; height: 2.2cqi; border-radius: 100% 0; color: oklch(0.82 0.1 10); box-shadow: 6cqi 4cqi 0 0 currentcolor, 31cqi 22cqi 0 0 currentcolor, 52cqi 39cqi 0 0 currentcolor, 71cqi 11cqi 0 0 currentcolor, 88cqi 31cqi 0 0 currentcolor, 19cqi 46cqi 0 0 currentcolor, 63cqi 27cqi 0 0 currentcolor, 95cqi 48cqi 0 0 currentcolor, 6cqi 54cqi 0 0 currentcolor, 31cqi 72cqi 0 0 currentcolor, 52cqi 89cqi 0 0 currentcolor, 71cqi 61cqi 0 0 currentcolor, 88cqi 81cqi 0 0 currentcolor, 19cqi 96cqi 0 0 currentcolor, 63cqi 77cqi 0 0 currentcolor, 95cqi 98cqi 0 0 currentcolor, 6cqi 104cqi 0 0 currentcolor, 31cqi 122cqi 0 0 currentcolor, 52cqi 139cqi 0 0 currentcolor, 71cqi 111cqi 0 0 currentcolor, 88cqi 131cqi 0 0 currentcolor, 19cqi 146cqi 0 0 currentcolor, 63cqi 127cqi 0 0 currentcolor, 95cqi 148cqi 0 0 currentcolor, 6cqi 154cqi 0 0 currentcolor, 31cqi 172cqi 0 0 currentcolor, 52cqi 189cqi 0 0 currentcolor, 71cqi 161cqi 0 0 currentcolor, 88cqi 181cqi 0 0 currentcolor, 19cqi 196cqi 0 0 currentcolor, 63cqi 177cqi 0 0 currentcolor, 95cqi 198cqi 0 0 currentcolor, 6cqi 204cqi 0 0 currentcolor, 31cqi 222cqi 0 0 currentcolor, 52cqi 239cqi 0 0 currentcolor, 71cqi 211cqi 0 0 currentcolor, 88cqi 231cqi 0 0 currentcolor, 19cqi 246cqi 0 0 currentcolor, 63cqi 227cqi 0 0 currentcolor, 95cqi 248cqi 0 0 currentcolor; --boucle: motif-chute calc(9s * var(--allure)) linear var(--retard) infinite; }
+.motif-petales .motif-b { left: 11cqi; width: 2.2cqi; height: 1.6cqi; opacity: 0.6; --boucle: motif-chute calc(13s * var(--allure)) linear var(--retard) infinite; }
+
+/* Confettis : de petits carrés de deux couleurs qui descendent. */
+.motif-confettis .motif-a, .motif-neige .motif-a, .motif-confettis .motif-b, .motif-neige .motif-b { width: 2.4cqi; height: 2.4cqi; box-shadow: 6cqi 4cqi 0 0 currentcolor, 31cqi 22cqi 0 0 currentcolor, 52cqi 39cqi 0 0 currentcolor, 71cqi 11cqi 0 0 currentcolor, 88cqi 31cqi 0 0 currentcolor, 19cqi 46cqi 0 0 currentcolor, 63cqi 27cqi 0 0 currentcolor, 95cqi 48cqi 0 0 currentcolor, 6cqi 54cqi 0 0 currentcolor, 31cqi 72cqi 0 0 currentcolor, 52cqi 89cqi 0 0 currentcolor, 71cqi 61cqi 0 0 currentcolor, 88cqi 81cqi 0 0 currentcolor, 19cqi 96cqi 0 0 currentcolor, 63cqi 77cqi 0 0 currentcolor, 95cqi 98cqi 0 0 currentcolor, 6cqi 104cqi 0 0 currentcolor, 31cqi 122cqi 0 0 currentcolor, 52cqi 139cqi 0 0 currentcolor, 71cqi 111cqi 0 0 currentcolor, 88cqi 131cqi 0 0 currentcolor, 19cqi 146cqi 0 0 currentcolor, 63cqi 127cqi 0 0 currentcolor, 95cqi 148cqi 0 0 currentcolor, 6cqi 154cqi 0 0 currentcolor, 31cqi 172cqi 0 0 currentcolor, 52cqi 189cqi 0 0 currentcolor, 71cqi 161cqi 0 0 currentcolor, 88cqi 181cqi 0 0 currentcolor, 19cqi 196cqi 0 0 currentcolor, 63cqi 177cqi 0 0 currentcolor, 95cqi 198cqi 0 0 currentcolor, 6cqi 204cqi 0 0 currentcolor, 31cqi 222cqi 0 0 currentcolor, 52cqi 239cqi 0 0 currentcolor, 71cqi 211cqi 0 0 currentcolor, 88cqi 231cqi 0 0 currentcolor, 19cqi 246cqi 0 0 currentcolor, 63cqi 227cqi 0 0 currentcolor, 95cqi 248cqi 0 0 currentcolor; --boucle: motif-chute calc(7s * var(--allure)) linear var(--retard) infinite; }
+.motif-confettis .motif-b { left: 14cqi; width: 1.6cqi; height: 3cqi; color: var(--p6); --boucle: motif-chute calc(10s * var(--allure)) linear var(--retard) infinite; }
+
+/* Neige : les mêmes grains, ronds, plus petits et plus lents. */
+.motif-neige .motif-a, .motif-neige .motif-b { width: 1.6cqi; height: 1.6cqi; border-radius: 50%; opacity: 0.85; --boucle: motif-chute calc(12s * var(--allure)) linear var(--retard) infinite; }
+.motif-neige .motif-b { left: 13cqi; width: 1cqi; height: 1cqi; opacity: 0.6; --boucle: motif-chute calc(18s * var(--allure)) linear var(--retard) infinite; }
+
+/* Ondes : des anneaux qui grandissent et s'effacent. */
+.motif-ondes .motif-a, .motif-ondes .motif-b { top: 45cqi; left: 15cqi; width: 70cqi; height: 70cqi; border: 0.9cqi solid; border-radius: 50%; opacity: 0.3; --boucle: motif-onde calc(4.5s * var(--allure)) ease-out var(--retard) infinite; }
+.motif-ondes .motif-b { top: 62cqi; left: 32cqi; width: 36cqi; height: 36cqi; --boucle: motif-onde calc(3s * var(--allure)) ease-out var(--retard) infinite; }
+
+/* Grain : des poussières de pellicule qui sautent. */
+.motif-grain .motif-a, .motif-grain .motif-b { width: 0.9cqi; height: 0.9cqi; opacity: 0.55; box-shadow: 8cqi 12cqi 0 0 currentcolor, 63cqi 7cqi 0 0 currentcolor, 34cqi 41cqi 0 0 currentcolor, 81cqi 58cqi 0 0 currentcolor, 17cqi 77cqi 0 0 currentcolor, 52cqi 96cqi 0 0 currentcolor, 90cqi 112cqi 0 0 currentcolor, 27cqi 125cqi 0 0 currentcolor, 69cqi 139cqi 0 0 currentcolor, 44cqi 66cqi 0 0 currentcolor, 5cqi 103cqi 0 0 currentcolor, 76cqi 29cqi 0 0 currentcolor; --boucle: motif-saute calc(0.9s * var(--allure)) steps(5) var(--retard) infinite; }
+.motif-grain .motif-b { left: 6cqi; top: 9cqi; opacity: 0.3; --boucle: motif-saute calc(1.3s * var(--allure)) steps(4) var(--retard) infinite reverse; }
+
+/* Reflets : des traits d'eau qui vont et viennent. */
+.motif-reflets .motif-a, .motif-reflets .motif-b { top: 108cqi; left: 16cqi; width: 30cqi; height: 1cqi; opacity: 0.5; box-shadow: 34cqi 9cqi 0 0 currentcolor, 8cqi 18cqi 0 0 currentcolor, 42cqi 27cqi 0 0 currentcolor; --boucle: motif-va-et-vient calc(6s * var(--allure)) ease-in-out var(--retard) infinite alternate; }
+.motif-reflets .motif-b { top: 113cqi; left: 40cqi; width: 18cqi; opacity: 0.3; --boucle: motif-va-et-vient calc(9s * var(--allure)) ease-in-out var(--retard) infinite alternate-reverse; }
+
+/* Par-dessus, sur un film ancien : deux rayures qui tressautent. */
+.motif-bandes { left: 22cqi; width: 0.5cqi; height: 100%; background: currentcolor; opacity: 0.3; box-shadow: 53cqi 0 0 0 currentcolor; --boucle: motif-saute calc(1.1s * var(--allure)) steps(6) var(--retard) infinite; }
+
+@keyframes motif-chute { from { translate: 0 calc(-50cqi * var(--mouvement)); } }
+@keyframes motif-derive { from { translate: calc(-50cqi * var(--mouvement)) 0; } }
+@keyframes motif-va-et-vient { from { translate: calc(-9cqi * var(--mouvement)) 0; } }
+@keyframes motif-souffle { from { opacity: calc(1 - 0.85 * var(--mouvement)); } }
+@keyframes motif-onde { from { scale: calc(1 - 0.7 * var(--mouvement)); opacity: calc(1 - 0.2 * var(--mouvement)); } }
+@keyframes motif-saute { from { translate: calc(5cqi * var(--mouvement)) calc(-4cqi * var(--mouvement)); } }
+
+/* Moins d'animations demandées, par le système ou dans la page : l'image est fixe. */
+@media (prefers-reduced-motion: reduce) {
+  .motif > span { animation: none !important; }
+}
+
+:root[data-mouvement='non'] .motif > span { animation: none !important; }

@@ -1,0 +1,5 @@
+// attendu: S004 ligne 3
+// Un texte recu par une route a une taille maximale, comme un champ de table.
+route GET /echo (t: Text) -> Text {
+  return t
+}

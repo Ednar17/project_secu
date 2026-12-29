@@ -1,0 +1,24 @@
+// attendu: S008 ligne 13
+// Une sous-requete ne voit que les lignes lisibles : `not exists` dirait oui a qui ne voit rien.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  access read when author == me and not exists Block(note == this)
+  access write when author == me
+  access delete when author == me
+}
+
+table Block {
+  id: Id
+  note: Ref<Note>
+  access read when never
+  access write when never
+  access delete when never
+}

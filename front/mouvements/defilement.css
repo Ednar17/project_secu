@@ -1,0 +1,339 @@
+@layer nervure.jetons, nervure.mouvements, nervure.demonstration;
+
+/* Ce qui répond au défilement et au doigt.
+
+   Lié au défilement, un mouvement n'a pas d'horaire. L'image : une manivelle. Le doigt la tourne, le dessin avance ; il s'arrête, le
+   dessin s'arrête ; il revient, le dessin recule. `scroll()` : la manivelle est la page entière. `view()` : c'est la traversée de
+   l'écran par l'élément. Le navigateur tourne la manivelle lui-même, sans JavaScript et sans écouter le défilement.
+
+   Trois pièges, évités plus bas :
+   - `animation-timeline` s'écrit après `animation`, qui l'efface ;
+   - un parent en `overflow: hidden` passe pour la page qui défile, et rien ne bouge : employer `overflow: clip` ;
+   - la durée ne sert à rien, mais on en donne une : Firefox a longtemps ignoré l'animation sans elle.
+
+   Navigateurs : Chrome et Edge 115, Safari 26, Firefox 159. Sans la fonction, tout est à sa place et visible ; reveler.js rend, si on
+   le veut, la révélation et la barre. */
+
+@layer nervure.mouvements {
+  /* Les ressorts, à prendre par paire : la durée fait partie du ressort. Une courbe qui dépasse 1 va aux déplacements et aux tailles,
+     pas à une opacité.
+
+     Les trois viennent du même calcul, dans ressort.js. `vif` et `ferme` ressemblent assez à une courbe ordinaire (moins de 2 % d'écart)
+     pour s'écrire ainsi, et c'est voulu : Safari 26 jouait `linear()` sur le fil principal, où une page occupée le fait hoqueter, et
+     rien ne dit que Safari 27.3 ait cessé. `souple` a un rebond plus long : il garde sa courbe point par point, écrite par ecrireRessort(), et une courbe
+     ordinaire sinon (avant Chrome 113, Firefox 112, Safari 17.2). Un essai compare tout cela au calcul. */
+  :root {
+    --courbe-ressort-ferme: cubic-bezier(0.23, 0.16, 0.16, 1);
+    --duree-ressort-ferme: var(--duree-entree);
+    --courbe-ressort-vif: cubic-bezier(0.28, 0.26, 0.16, 1.3);
+    --duree-ressort-vif: calc(var(--duree-entree) * 1.4);
+    --courbe-ressort-souple: cubic-bezier(0.33, 0.41, 0.11, 1.33);
+    --duree-ressort-souple: calc(var(--duree-entree) * 2.5);
+  }
+
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root {
+      --courbe-ressort-souple: linear(0, 0.007 1.3%, 0.031 2.7%, 0.122 5.7%, 0.238 8.4%, 0.623 16.8%, 0.822 22.1%, 0.896 24.7%, 0.957 27.3%, 1.004 30%, 1.038 32.8%, 1.055 34.8%, 1.068 37.2%, 1.074 39.6%, 1.075 42.1%, 1.065 47.3%, 1.017 61.8%, 1.002 69.8%, 0.994 80.8%, 1);
+      --duree-ressort-souple: calc(var(--duree-entree) * 3.6);
+    }
+  }
+
+  /* La barre de lecture : un trait en haut du texte, à poser en premier dans ce qui défile. Un décor : `aria-hidden`. Mouvement
+     coupé, elle reste : c'est le doigt qui la fait avancer, et elle dit où l'on en est. Seul son petit ressort s'arrête. */
+  .barre-de-lecture {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    height: 3px;
+    margin-block-end: -3px;
+    background: var(--couleur-accent);
+    scale: 0 1;
+    transform-origin: 0 50%;
+    transition: scale var(--duree-ressort-ferme) var(--courbe-ressort-ferme);
+  }
+
+  /* L'en-tête ne change pas de hauteur : la page dessous sauterait. Son fond se tasse, son contenu remonte et rapetisse. Le site donne
+     la hauteur, et la part qui reste une fois réduit. L'écran le plus bas de l'en-tête devient vide : il laisse passer les clics. */
+  .entete-qui-se-reduit {
+    --entete-hauteur: 5rem;
+    --entete-reste: 0.65;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    height: var(--entete-hauteur);
+    pointer-events: none;
+  }
+  .entete-qui-se-reduit > * { pointer-events: auto; }
+  .entete-qui-se-reduit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--couleur-surface);
+    border-block-end: 1px solid var(--couleur-trait);
+    transform-origin: 50% 0;
+  }
+
+  /* Le cadre d'une image qui bouge plus que lui. `clip`, et non `hidden` : voir les pièges. */
+  .cadre { overflow: clip; border-radius: var(--rayon-moyen); }
+
+  /* `screen` : sur le papier, rien ne défile, et un bloc pas encore révélé s'imprimerait en blanc. */
+  @media screen {
+    @supports (animation-timeline: view()) {
+      /* Révélé sur les douze premiers rem de son entrée, ou sur toute sa hauteur s'il est plus petit : le dernier bloc d'une page va
+         donc toujours au bout. Pas de fondu : le doigt peut s'arrêter à mi-chemin, et le texte y serait trop pâle pour être lu (WCAG 1.4.3).
+         Il grandit depuis son bord bas au lieu de monter : décalé vers le bas, le dernier bloc allongerait la page,
+         et la barre de défilement bougerait toute seule. */
+      .se-revele {
+        transform-origin: 50% 100%;
+        animation: nervure-se-reveler var(--duree-entree) linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry min(100%, 12rem);
+      }
+      /* Le clavier y est entré : on montre tout, sans attendre le défilement. */
+      .se-revele:focus-within { animation: none; }
+
+      .barre-de-lecture {
+        /* Une durée que le robinet ne coupe pas : à zéro, la barre serait pleine dès le haut de la page. Le défilement seul la règle. */
+        animation: nervure-lire var(--delai-attente) linear both;
+        animation-timeline: scroll();
+      }
+
+      .entete-qui-se-reduit::before,
+      .entete-qui-se-reduit > * {
+        animation: nervure-tasser var(--duree-entree) linear both;
+        animation-timeline: scroll();
+        animation-range: 0% 8rem;
+      }
+      .entete-qui-se-reduit > * { animation-name: nervure-remonter; }
+      .entete-qui-se-reduit > .entete-titre { animation-name: nervure-remonter, nervure-rapetisser; transform-origin: 0 50%; }
+
+      /* Le fond avance moins vite que la page : il a l'air plus loin. L'image déborde de 10 % de chaque côté, et ne bouge que de 8. */
+      .cadre > .en-profondeur {
+        scale: calc(1 + 0.2 * var(--mouvement));
+        animation: nervure-reculer var(--duree-entree) linear both;
+        animation-timeline: view();
+      }
+
+      /* L'image arrive vue de trop près, et le cadrage se fait pendant qu'elle monte vers le milieu de l'écran. */
+      .cadre > .se-cadre {
+        animation: nervure-cadrer var(--duree-entree) linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 50%;
+      }
+
+      /* La pile (plus bas). La manivelle est la traversée de la pile entière, et non celle de la carte : collée, une carte n'avance plus. La
+         carte de rang i recule pendant que la suivante la recouvre. Sans sibling-index() (avant Chrome 138, Firefox 154, Safari 26.2) :
+         elles s'empilent sans reculer. */
+      @media (height >= 34rem) {
+        @supports (order: sibling-index()) {
+          .pile { view-timeline: --nervure-pile block; }
+          .pile > :not(:last-child) {
+            animation: nervure-reculer-dessous var(--duree-entree) linear both;
+            animation-timeline: --nervure-pile;
+            animation-range: exit-crossing calc(100% * (sibling-index() - 1) / sibling-count()) exit-crossing calc(100% * sibling-index() / sibling-count());
+          }
+          .pile > :focus-within { animation: none; }
+        }
+      }
+
+      /* Le défilé (plus bas). C'est le contenu de la carte qui change de taille, pas la carte : les crans restent en place. Et pas d'opacité :
+         les cartes des côtés restent là, avec leur texte à lire. */
+      .defile > * { view-timeline: --nervure-defile inline; }
+      .defile > * > * {
+        animation: nervure-s-avancer var(--duree-entree) linear both;
+        animation-timeline: --nervure-defile;
+      }
+    }
+  }
+
+  /* Des cartes qui s'empilent. L'image : un paquet qu'on pose sur la table, carte après carte. Chacune s'arrête en haut de l'écran, un peu
+     plus bas que la précédente ; la suivante la recouvre, et celle qui est dessous recule. Le site donne la place du haut (sous son en-tête) ;
+     les cartes ont la même hauteur, et tiennent dans l'écran. Sur un écran trop bas, elles défilent simplement. */
+  .pile {
+    --pile-haut: var(--espace-6);
+    --pile-tranche: var(--espace-3);
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: var(--espace-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pile > * { transform-origin: 50% 0; }
+  @media screen and (height >= 34rem) {
+    .pile > * { position: sticky; inset-block-start: calc(var(--pile-haut) + var(--rang, 5) * var(--pile-tranche)); }
+    .pile > :nth-child(1) { --rang: 0; }
+    .pile > :nth-child(2) { --rang: 1; }
+    .pile > :nth-child(3) { --rang: 2; }
+    .pile > :nth-child(4) { --rang: 3; }
+    .pile > :nth-child(5) { --rang: 4; }
+    /* Le clavier entre dans une carte recouverte : elle repasse dessus. Sans cela, on ne verrait pas où l'on est. */
+    .pile > :focus-within { z-index: 1; }
+  }
+
+  /* Un défilé : on pousse de côté, la carte du milieu s'avance, les autres reculent. L'image : un présentoir à cartes postales qu'on
+     tourne. C'est un défilement ordinaire avec des crans : l'élan, le clavier et le doigt sont ceux du navigateur.
+     .defile-cadre > .defile (tabindex="0", role="group", un nom) > des enfants, chacun avec data-nom.
+     Chrome et Edge 135 y ajoutent d'eux-mêmes deux boutons et un point par carte, déjà reliés et lisibles par un lecteur d'écran. Ailleurs, il
+     reste la barre de défilement : on ne la cache que là où les points la remplacent. */
+  .defile-cadre { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--espace-2); }
+  .defile {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: var(--espace-4);
+    margin: 0;
+    /* De quoi amener la première et la dernière au milieu. */
+    padding: var(--espace-3) calc((100% - var(--defile-largeur, min(18rem, 78%))) / 2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    list-style: none;
+  }
+  .defile > * { flex: none; box-sizing: border-box; inline-size: 100%; scroll-snap-align: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-mouvement='non']) .defile { scroll-behavior: smooth; }
+  }
+  :root[data-mouvement='oui'] .defile { scroll-behavior: smooth; }
+  @supports (scroll-marker-group: after) and selector(::scroll-button(*)) {
+    .defile { scroll-marker-group: after; scrollbar-width: none; }
+    /* Le navigateur ne compte pas la hauteur des points dans celle de leur groupe : il faut la dire. */
+    .defile::scroll-marker-group { grid-area: 2 / 2; display: flex; justify-content: center; block-size: var(--cible); }
+    .defile > ::scroll-marker {
+      content: '' / attr(data-nom);
+      flex: 0 1 var(--cible);
+      block-size: var(--cible);
+      border-radius: var(--rayon-petit);
+      background: radial-gradient(circle, var(--couleur-bord) 0.3rem, transparent 0.36rem);
+    }
+    .defile > ::scroll-marker:target-current { background: radial-gradient(circle, var(--couleur-accent) 0.5rem, transparent 0.56rem); }
+    .defile > ::scroll-marker:focus-visible, .defile::scroll-button(*):focus-visible { outline: 2px solid var(--couleur-accent); outline-offset: -2px; }
+    .defile::scroll-button(*) {
+      box-sizing: border-box;
+      inline-size: var(--cible);
+      block-size: var(--cible);
+      border: 1px solid var(--couleur-bord);
+      border-radius: 50%;
+      background: var(--couleur-surface-haute);
+      color: var(--couleur-encre);
+      font: 600 1.25rem / 1 var(--police-interface);
+      cursor: pointer;
+    }
+    .defile::scroll-button(inline-start) { grid-area: 2 / 1; content: '←' / 'Précédent'; }
+    .defile::scroll-button(inline-end) { grid-area: 2 / 3; content: '→' / 'Suivant'; }
+    .defile:dir(rtl)::scroll-button(inline-start) { content: '→' / 'Précédent'; }
+    .defile:dir(rtl)::scroll-button(inline-end) { content: '←' / 'Suivant'; }
+    .defile::scroll-button(*):disabled { border-style: dashed; color: var(--couleur-discret); cursor: default; }
+    /* Sur un téléphone, les points prennent toute la ligne et les boutons passent dessous : à côté d'eux, ils n'auraient plus la largeur d'un doigt. */
+    @media (width < 30rem) {
+      .defile::scroll-marker-group { grid-area: 2 / 1 / auto / -1; }
+      .defile::scroll-button(inline-start) { grid-row: 3; }
+      .defile::scroll-button(inline-end) { grid-row: 3; }
+    }
+  }
+  @keyframes nervure-reculer-dessous { to { scale: calc(1 - 0.08 * var(--mouvement)); } }
+  @keyframes nervure-s-avancer {
+    from, to { scale: calc(1 - 0.16 * var(--mouvement)); }
+    50% { scale: 1; }
+  }
+  @keyframes nervure-se-reveler { from { scale: calc(1 - 0.08 * var(--mouvement)); } }
+  @keyframes nervure-lire { from { scale: 0 1; } to { scale: 1 1; } }
+  @keyframes nervure-tasser { to { scale: 1 calc(1 - (1 - var(--entete-reste)) * var(--mouvement)); } }
+  @keyframes nervure-remonter { to { translate: 0 calc(var(--entete-hauteur) * (var(--entete-reste) - 1) / 2 * var(--mouvement)); } }
+  @keyframes nervure-rapetisser { to { scale: calc(1 - 0.25 * var(--mouvement)); } }
+  @keyframes nervure-reculer {
+    from { translate: 0 calc(-8% * var(--mouvement)); }
+    to { translate: 0 calc(8% * var(--mouvement)); }
+  }
+  @keyframes nervure-cadrer { from { scale: calc(1 + 0.3 * var(--mouvement)); } to { scale: 1; } }
+
+  /* Sous le doigt. L'image : une touche de piano. Elle s'enfonce tout de suite, et remonte aussi vite. Au survol elle grandit un peu ;
+     la déplacer la ferait fuir sous la souris, et clignoter.
+
+     L'allure ordinaire est celle d'un appui : courte, sans rebond. `.en-ressort`, sur l'élément ou autour de lui, la remplace par le
+     ressort vif, pour ce qui a le droit de jouer un peu. L'interrupteur (elements.css) l'écoute aussi. */
+  .repond-au-doigt, .curseur {
+    --allure: var(--allure-choisie, var(--duree-toucher) var(--courbe-entree));
+  }
+  .en-ressort { --allure-choisie: var(--duree-ressort-vif) var(--courbe-ressort-vif); }
+
+  .repond-au-doigt { transition: scale var(--allure); }
+  @media (hover: hover) {
+    .repond-au-doigt:hover:not(:disabled) { scale: calc(1 + 0.02 * var(--mouvement)); }
+  }
+  .repond-au-doigt:active:not(:disabled) {
+    scale: calc(1 - 0.04 * var(--mouvement));
+    transition: scale var(--duree-toucher) var(--courbe-entree);
+  }
+
+  /* Une carte s'éclaire sous la souris : un voile de la couleur de l'encre, peint une fois, dont seule l'opacité change. */
+  .s-eclaire { position: relative; }
+  .s-eclaire::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--couleur-encre);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duree-toucher) var(--courbe-entree);
+  }
+  @media (hover: hover) {
+    .s-eclaire:hover::after { opacity: 0.07; }
+  }
+  .s-eclaire:focus-visible::after { opacity: 0.07; }
+
+  /* Le curseur : la poignée grossit quand on la tient. Chaque moteur a son nom pour elle, et une règle qui citerait les deux serait
+     refusée par les deux : d'où les deux copies. */
+  .curseur { appearance: none; width: 100%; height: 2.75rem; margin: 0; background: transparent; cursor: pointer; }
+  .curseur::-webkit-slider-runnable-track { height: 0.375rem; border-radius: 1rem; background: var(--couleur-discret); }
+  .curseur::-moz-range-track { height: 0.375rem; border-radius: 1rem; background: var(--couleur-discret); }
+  .curseur::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-block-start: -0.5625rem;
+    border: 0.75rem solid var(--couleur-accent);
+    border-radius: 50%;
+    transition: scale var(--allure);
+  }
+  .curseur::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0.75rem solid var(--couleur-accent);
+    border-radius: 50%;
+    transition: scale var(--allure);
+  }
+  .curseur:active::-webkit-slider-thumb { scale: calc(1 + 0.25 * var(--mouvement)); }
+  .curseur:active::-moz-range-thumb { scale: calc(1 + 0.25 * var(--mouvement)); }
+
+  /* La marque que pose repondre(). Le site écrit aussi le résultat en toutes lettres : une couleur seule ne se voit pas de tous.
+     Un trait à l'intérieur, et non `border-color` : la bordure du site passerait devant, et la marque ne se verrait pas. */
+  [data-retour='reussi'] { box-shadow: inset 0 0 0 2px var(--couleur-reussite); }
+  [data-retour='refuse'] { box-shadow: inset 0 0 0 2px var(--couleur-danger); }
+
+  /* Ce que glisserPourFermer() prend en main : le doigt fait défiler de haut en bas, nous gardons les côtés. */
+  .se-glisse { touch-action: pan-y; }
+  .se-glisse[data-glisse] { cursor: grabbing; user-select: none; }
+
+  /* Une ligne qu'on tire pour voir ses actions. C'est un défilement ordinaire, avec deux crans : l'élan, le rebond et le clavier sont
+     ceux du navigateur, et il n'y a rien à programmer. */
+  .se-tire {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .se-tire > * { flex: none; scroll-snap-align: end; }
+  .se-tire > :first-child { box-sizing: border-box; width: 100%; scroll-snap-align: start; }
+  /* Une souris n'a pas de doigt à glisser : elle garde sa barre. */
+  @media (hover: hover) {
+    .se-tire { scrollbar-width: thin; }
+  }
+}

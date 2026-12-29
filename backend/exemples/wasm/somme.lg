@@ -1,0 +1,3 @@
+// attendu: OK
+// Banc d'essai : deux parametres, pour le depassement de `+` par le bas, qu'aucun autre source ne permet.
+route GET /somme (a: Int, b: Int) -> Int { return a + b }

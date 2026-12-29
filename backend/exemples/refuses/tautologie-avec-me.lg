@@ -1,0 +1,17 @@
+// attendu: T015 ligne 14
+// Mentionner `me` ne suffit pas : cette regle dit oui dans tous les cas.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  draft: Bool
+  access read when author == me or draft or not draft
+  access write when author == me
+  access delete when author == me
+}

@@ -1,0 +1,5 @@
+// attendu: B002 ligne 3
+// Cinq textes d'un million de caracteres, 4 octets chacun au plus, ne tiennent pas dans 16 Mio.
+route GET /gros (a: Text<0..1000000>, b: Text<0..1000000>, c: Text<0..1000000>, d: Text<0..1000000>, e: Text<0..1000000>) -> Text {
+  return a
+}

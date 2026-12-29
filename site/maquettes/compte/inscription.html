@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Maquette : la création d'un compte. -->
+<html lang="fr" data-theme="sombre" data-personnalite="unisson">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créer un compte (maquette)</title>
+  <link rel="stylesheet" href="../../site/mouvements/jetons.css">
+  <link rel="stylesheet" href="../../site/mouvements/elements.css">
+  <link rel="stylesheet" href="../../site/styles.css">
+  <link rel="stylesheet" href="maquette.css">
+</head>
+<body>
+  <div class="barre-maquette" role="note">
+    <strong>Maquette, rien n’est envoyé.</strong>
+    <a href="index.html">Tous les écrans</a>
+    <label for="etat">État <select id="etat" autocomplete="off">
+      <option value="vide">Au départ</option>
+      <option value="adresse">Adresse mal écrite</option>
+      <option value="motdepasse">Mot de passe trop court</option>
+      <option value="attente">Envoi en cours</option>
+      <option value="envoyee">Demande reçue</option>
+      <option value="fermees">Inscriptions fermées (404)</option>
+      <option value="refusee">Demande refusée (400)</option>
+      <option value="origine">Accès refusé (403)</option>
+      <option value="incertain">Réponse perdue</option>
+      <option value="trop">Trop de demandes (429)</option>
+      <option value="lente">Trop lent (408)</option>
+      <option value="indisponible">Serveur indisponible (503)</option>
+      <option value="panne">Panne du serveur (500)</option>
+    </select></label>
+  </div>
+  <header class="entete">
+    <div class="entete-interieur">
+      <a class="marque" href="index.html">Films et séries</a>
+      <nav class="navigation" aria-label="Compte">
+        <ul>
+          <li><a href="connexion.html">Se connecter</a></li>
+          <li><a href="inscription.html" aria-current="page">Créer un compte</a></li>
+        </ul>
+      </nav>
+      <button class="bouton-theme" type="button" id="bouton-theme">Thème&nbsp;: sombre</button>
+    </div>
+  </header>
+  <main class="vue">
+    <div class="ecran">
+    <h1 class="titre-vue" tabindex="-1" data-si="vide adresse motdepasse refusee origine trop lente indisponible panne attente">Avec quelle adresse vous inscrire&nbsp;?</h1>
+    <h1 class="titre-vue" tabindex="-1" data-si="fermees" hidden>Les inscriptions sont fermées</h1>
+    <h1 class="titre-vue" tabindex="-1" data-si="envoyee" hidden>Demande reçue</h1>
+    <h1 class="titre-vue" tabindex="-1" data-si="incertain" hidden>La réponse s’est perdue</h1>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="refusee" hidden>
+      <p><strong>Votre demande n’est pas passée.</strong> Vérifiez l’adresse et la longueur du mot de passe, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="origine" hidden>
+      <p><strong>Votre demande a été refusée.</strong> Rechargez la page, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="trop" hidden>
+      <p><strong>Trop de demandes.</strong> Aucun compte n’a été créé. Attendez une minute, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="lente" hidden>
+      <p><strong>La demande a mis trop de temps.</strong> Aucun compte n’a été créé. Vérifiez votre connexion internet, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="indisponible" hidden>
+      <p><strong>Le site est momentanément indisponible.</strong> Aucun compte n’a été créé. Recommencez dans quelques minutes.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="panne" hidden>
+      <p><strong>Le site a eu un problème.</strong> Aucun compte n’a été créé. Ce n’est pas de votre faute&nbsp;: recommencez plus tard.</p>
+    </div>
+    <form method="post" novalidate data-suite="envoyee" data-si="vide adresse motdepasse refusee origine trop lente indisponible panne attente">
+      <div class="champ">
+        <label for="courriel">Votre adresse électronique</label>
+        <input id="courriel" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="courriel-aide courriel-erreur" data-faute="adresse">
+        <p class="champ-aide" id="courriel-aide">Elle sert à vous connecter. Elle n’est jamais affichée.</p>
+        <p class="champ-erreur" id="courriel-erreur" data-si="adresse" hidden>Cette adresse n’est pas complète. Il faut par exemple&nbsp;: prenom@exemple.fr</p>
+      </div>
+      <div class="champ">
+        <label for="motdepasse">Un mot de passe</label>
+        <input id="motdepasse" type="password" autocomplete="new-password" aria-describedby="motdepasse-aide motdepasse-erreur" data-faute="motdepasse">
+        <p class="champ-aide" id="motdepasse-aide">15 caractères au moins. Quelques mots qui se suivent font un bon mot de passe.</p>
+        <p class="champ-erreur" id="motdepasse-erreur" data-si="motdepasse" hidden>Ce mot de passe est trop court&nbsp;: il en faut 15 au moins.</p>
+      </div>
+      <div class="actions">
+        <button class="bouton bouton-plein" type="submit" data-si="vide adresse motdepasse refusee origine trop lente indisponible panne">Créer mon compte</button>
+        <button class="bouton bouton-plein" type="button" disabled data-si="attente" hidden>Envoi en cours…</button>
+      </div>
+      <p class="aide">Notez bien ce mot de passe&nbsp;: le site ne sait pas encore le remplacer si vous l’oubliez.</p>
+    </form>
+    <div class="message" data-si="envoyee" hidden>
+      <p>Si cette adresse n’avait pas encore de compte, il est créé. Connectez-vous avec le mot de passe que vous venez de choisir.</p>
+      <p class="aide">Vous aviez déjà un compte&nbsp;? Votre ancien mot de passe n’a pas changé.</p>
+      <a class="bouton bouton-plein" href="connexion.html">Me connecter</a>
+    </div>
+    <div class="message" data-si="incertain" hidden>
+      <p>Votre compte est peut-être créé. Essayez de vous connecter avant de recommencer.</p>
+      <a class="bouton bouton-plein" href="connexion.html">Essayer de me connecter</a>
+    </div>
+    <div class="message" data-si="fermees" hidden>
+      <p>On ne peut pas créer de compte pour le moment. Vous pouvez lire toutes les critiques sans compte.</p>
+      <a class="bouton bouton-plein" href="index.html">Lire les critiques</a>
+    </div>
+    <p data-si="vide adresse motdepasse refusee origine trop lente indisponible panne">Déjà inscrit&nbsp;? <a class="lien" href="connexion.html">Se connecter</a></p>
+    </div>
+  </main>
+  <script type="module" src="maquette.js"></script>
+</body>
+</html>

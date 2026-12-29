@@ -1,0 +1,29 @@
+// attendu: S006 ligne 23
+// L'exemple de la page de conception : lire Note consulte Share, et lire Share
+// consulte Note. PostgreSQL installerait le schema puis refuserait toute requete.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  public: Bool
+  access read when public or author == me
+  access write when author == me
+  access delete when author == me
+}
+table Share {
+  id: Id
+  note: Ref<Note>
+  with: Ref<User>
+  access read when with == me or note.author == me
+  access write when note.author == me
+  access delete when note.author == me
+}
+extend Note {
+  access read when exists Share(note == this, with == me)
+}

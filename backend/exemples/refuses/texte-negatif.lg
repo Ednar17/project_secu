@@ -1,0 +1,9 @@
+// attendu: T010 ligne 5
+// Une longueur de texte negative.
+table Journal {
+  id: Id
+  ligne: Text<-1..200>
+  access read when never
+  access write when never
+  access delete when never
+}

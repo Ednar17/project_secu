@@ -1,0 +1,5 @@
+// attendu: X001 ligne 3
+// `connected` s'ecrit juste apres le chemin, et seulement sur une route qui lit une table : ici, apres les parametres d'un calcul, il est refuse.
+route GET /suivant (n: Int<0..1000>) connected -> Int {
+  return n + 1
+}

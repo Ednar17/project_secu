@@ -1,0 +1,5 @@
+// attendu: L002 ligne 4
+// Un nombre a 18 chiffres au plus : il tient toujours dans 64 bits.
+route GET /grand -> Int {
+  return 1234567890123456789
+}

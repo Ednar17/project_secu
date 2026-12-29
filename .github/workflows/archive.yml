@@ -1,0 +1,45 @@
+name: Archive
+
+# À la main seulement. Construit une archive, la vérifie, et la garde avec l'exécution. Ne publie rien.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: archive-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  archive:
+    name: Archive vérifiée
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Construire l'archive et son empreinte
+        run: |
+          mkdir sortie
+          git archive --format=tar.gz --prefix=project_secu/ -o sortie/project_secu.tar.gz HEAD
+          cd sortie
+          sha256sum project_secu.tar.gz > SHA256SUMS
+      - name: La vérifier
+        run: |
+          (cd sortie && sha256sum --check SHA256SUMS)
+          mkdir "$RUNNER_TEMP/copie"
+          tar -xzf sortie/project_secu.tar.gz -C "$RUNNER_TEMP/copie"
+          cd "$RUNNER_TEMP/copie/project_secu/front"
+          node ../.github/essais.mjs essais
+          cd ../site
+          node ../.github/essais.mjs tests front-maison/essais
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: project_secu
+          path: sortie/
+          retention-days: 7

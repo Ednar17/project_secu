@@ -1,0 +1,11 @@
+# langage:genere manifeste.txt
+format	1
+compilateur	etape-1
+empreinte	source	3802656f8badb0d82bb85cde00dbf34f26d74be3eb77a9d76a5e918523c9c1ff
+empreinte	module.wasm	5a048f95d122c855db7cf4a1f9306078fac7ea2442414eeb0b81747afd858acf
+empreinte	schema.sql	aucun
+memoire	aucune
+import	hote	refuser	fonction	i32	-
+export	GET /suivant	fonction	i64	i64
+route	GET /suivant	n:Int<0..1000>	Int	anonyme
+fin

@@ -1,0 +1,24 @@
+{
+  "required_status_checks": {
+    "strict": true,
+    "checks": [
+      { "context": "Front et site (Node 18)" },
+      { "context": "Front et site (Node 20)" },
+      { "context": "Front et site (Node 22)" },
+      { "context": "Backend (Java 25)" },
+      { "context": "Relire les workflows" },
+      { "context": "Gitleaks" }
+    ]
+  },
+  "enforce_admins": false,
+  "required_pull_request_reviews": {
+    "required_approving_review_count": 1,
+    "dismiss_stale_reviews": true,
+    "require_code_owner_reviews": true
+  },
+  "restrictions": null,
+  "required_linear_history": true,
+  "allow_force_pushes": false,
+  "allow_deletions": false,
+  "required_conversation_resolution": true
+}

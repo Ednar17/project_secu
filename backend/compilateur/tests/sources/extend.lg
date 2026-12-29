@@ -1,0 +1,21 @@
+// Une regle restreinte, coupee par un `extend` ; refusee (S010).
+table User {
+  id: Id
+  email: Email
+  banned: Bool
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+table Dossier {
+  id: Id
+  owner: Ref<User>
+  archived: Bool
+  diagnostic: Text<1..500> personal
+  access read when exists User(id == me, banned == false) and archived
+  access write when owner == me
+  access delete when owner == me
+}
+extend Dossier {
+  access read when exists User(id == me, banned == false) and not archived
+}

@@ -1,0 +1,5 @@
+// attendu: P001 ligne 4
+// Une seule comparaison par calcul ; `a < b < c` comparerait un Bool a un Int.
+route GET /entre (a: Int, b: Int, c: Int) -> Bool {
+  return a < b < c
+}

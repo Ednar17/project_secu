@@ -1,0 +1,8 @@
+// attendu: T013 ligne 3
+// Toute table a exactement un champ Id.
+table Journal {
+  ligne: Text<1..500>
+  access read when never
+  access write when never
+  access delete when never
+}

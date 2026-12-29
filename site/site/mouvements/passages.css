@@ -1,0 +1,54 @@
+/* Ce qui entre et ce qui sort. Le passage entre deux écrans a sa feuille : transitions/transitions.css. */
+@layer nervure.jetons, nervure.mouvements, nervure.demonstration;
+
+@layer nervure.mouvements {
+  /* À poser sur un élément qu'on montre et qu'on cache avec `hidden`, ou qu'on ajoute à la page.
+     L'image : une porte avec un éclairage qui s'éteint en douceur. D'habitude, `hidden` coupe le courant : noir, tout de suite.
+     - @starting-style dit d'où part ce qui n'était pas là. Sans lui, le navigateur n'a pas de point de départ, donc rien à animer.
+     - allow-discrete retarde la coupure : `display` ne devient `none` qu'à la fin de la sortie.
+     Repli : Firefox n'anime pas encore `display` (lu, non essayé) : l'entrée est animée, la sortie est sèche, ou faite par sortir.js.
+     Un navigateur plus ancien que Chrome 117, Firefox 129 ou Safari 17.5 : tout est sec.
+     Depuis Safari 27, `display` ne s'anime plus sur un popover ni sur un <dialog> : ne pas compter dessus pour eux. */
+  .entre-et-sort {
+    transition-property: opacity, translate, display;
+    transition-duration: var(--duree-entree);
+    transition-timing-function: var(--courbe-entree);
+    transition-behavior: allow-discrete;
+  }
+
+  .entre-et-sort[hidden] {
+    display: none;
+    opacity: calc(1 - var(--mouvement));
+    translate: 0 var(--pas-court);
+    transition-duration: var(--duree-sortie);
+    transition-timing-function: var(--courbe-sortie);
+  }
+
+  @starting-style {
+    .entre-et-sort {
+      opacity: calc(1 - var(--mouvement));
+      translate: 0 var(--pas-court);
+    }
+  }
+
+  /* L'un après l'autre : les enfants d'une liste qu'on vient de poser. L'image : une file qui entre, pas une foule. À partir du septième,
+     tous ensemble : personne n'attend plus de 240 ms. Une fois tout arrivé, retirer la classe : un enfant enlevé puis remis
+     arriverait une seconde fois. */
+  .en-cascade > * { animation: nervure-arriver var(--duree-entree) var(--courbe-entree) calc(var(--rang, 6) * var(--duree-decalage)) backwards; }
+  .en-cascade > :nth-child(1) { --rang: 0; }
+  .en-cascade > :nth-child(2) { --rang: 1; }
+  .en-cascade > :nth-child(3) { --rang: 2; }
+  .en-cascade > :nth-child(4) { --rang: 3; }
+  .en-cascade > :nth-child(5) { --rang: 4; }
+  .en-cascade > :nth-child(6) { --rang: 5; }
+  @keyframes nervure-arriver { from { opacity: calc(1 - var(--mouvement)); translate: 0 var(--pas-court); } }
+
+  /* Un trait qui se dessine, une fois. À poser sur chaque trait d'un dessin, qui porte pathLength="1" : il compte alors pour une longueur
+     de 1, qu'il soit grand ou petit. L'image : un pointillé d'un seul trait qu'on laisse glisser. Ce n'est pas la carte graphique qui
+     dessine ici, mais il n'y a pas d'autre moyen. Un trait déjà en tirets n'en veut pas : il y perdrait ses tirets, le temps du geste. */
+  .se-trace { animation: nervure-tracer var(--duree-recit) var(--courbe-trajet) backwards; }
+  @keyframes nervure-tracer {
+    from { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+    to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+  }
+}

@@ -1,0 +1,14 @@
+// attendu: T002 ligne 9
+// Deux tables du meme nom.
+table Journal {
+  id: Id
+  access read when never
+  access write when never
+  access delete when never
+}
+table Journal {
+  id: Id
+  access read when never
+  access write when never
+  access delete when never
+}

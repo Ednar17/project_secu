@@ -1,0 +1,38 @@
+// Une table d'administrateurs sans Bool, remplie par insertion ; S013 attendu.
+table User {
+  id: Id
+  email: Email
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+table Project {
+  id: Id
+  creator: Ref<User>
+  name: Text<1..100>
+  access read when creator == me or exists Admin(project == this, user == me)
+  access write when creator == me or exists Admin(project == this, user == me)
+  access delete when never
+}
+table Admin {
+  id: Id
+  project: Ref<Project>
+  user: Ref<User>
+  access read when user == me
+  access write when user == me
+  access delete when user == me
+}
+
+// Le scenario S18c de hote\base\EssaisEcriture.java, a travers les routes. Les tables ci-dessus sont celles de
+// compilateur\tests\sources\admins.lg, mot pour mot (le banc le verifie). B, etranger, s'inscrirait administrateur du
+// projet de A, puis le lirait. Le compilateur REFUSE ce source : la route POST /admins cree des lignes de Admin, dont la
+// regle d'ecriture laisse faire l'auto-promotion (S013, erreur a la ligne 22). Le schema de la base dv_ecriture_s18c est
+// celui de admins.lg seul (les tables seules, averties).
+//
+route POST /admins connected (project: Ref<Project>) -> Ref<Admin> {
+  return Admin.create { project: project, user: me }
+}
+
+route GET /projects connected -> List<Project> {
+  return Project.all()
+}

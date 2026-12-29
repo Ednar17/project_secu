@@ -1,0 +1,104 @@
+@layer nervure.jetons, nervure.mouvements, nervure.demonstration;
+
+@layer nervure.demonstration {
+  /* La page habille tous ses boutons et ses titres ; dans une scène, on montre les nôtres. « revert-layer » : comme si ce calque n'avait rien dit. */
+  .scene :is(.bouton, .panneau, .panneau > summary, .panneau-contenu) { all: revert-layer; }
+  .scene h4 { margin-block: 0 var(--espace-2); font-size: var(--texte-titre-3); }
+  #personnalites, #couleurs, #sens, #textes { grid-column: 1 / -1; }
+
+  .legende-de-scene { margin: 0 0 var(--espace-3); color: var(--couleur-discret); font-size: var(--texte-note); }
+  .rangee { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-3); }
+
+  /* La même page, trois personnalités. Aucune règle ne nomme une personnalité : tout passe par les jetons. */
+  .trois-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--espace-4); }
+  .meme-page { display: grid; align-content: start; justify-items: start; gap: var(--espace-4); padding: var(--espace-5); border-radius: var(--rayon-moyen); background: var(--couleur-fond); }
+  .meme-page > * { margin: 0; }
+  .meme-page-tete { display: flex; justify-content: space-between; justify-self: stretch; padding-block-end: var(--espace-3); border-block-end: 1px solid var(--couleur-trait); font: var(--texte-note) / 1.4 var(--police-interface); }
+  .meme-page-tete span { color: var(--couleur-discret); }
+  .scene .meme-page-question { margin: 0; font-family: var(--police-une); font-size: var(--texte-titre-2); }
+  .meme-page-texte { color: var(--couleur-discret); font: var(--texte-corps) / var(--interligne-corps) var(--police-texte); }
+  .meme-page-chiffre { font: var(--graisse-chiffre) var(--texte-chiffre) / 1 var(--police-chiffre); font-variant-numeric: lining-nums tabular-nums; }
+  .meme-page-chiffre small { color: var(--couleur-discret); font: var(--texte-note) / 1 var(--police-interface); }
+  .meme-page-trait { justify-self: stretch; block-size: 2px; background: linear-gradient(to right, var(--couleur-accent) 87%, var(--couleur-trait) 87%); }
+
+  .deux-faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--espace-3); }
+  .nuancier { display: grid; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--couleur-trait); border-radius: var(--rayon-moyen); list-style: none; }
+  .teinte { padding: var(--espace-3); font-size: var(--texte-note); }
+  .fond-fond { background: var(--couleur-fond); }
+  .fond-surface { background: var(--couleur-surface); }
+  .fond-surface-haute { background: var(--couleur-surface-haute); }
+  .fond-accent { background: var(--couleur-accent); }
+  .fond-accent-doux { background: var(--couleur-accent-doux); }
+  .fond-survol { background: var(--couleur-survol); }
+  .encre-encre { color: var(--couleur-encre); }
+  .encre-discret { color: var(--couleur-discret); }
+  .encre-accent { color: var(--couleur-accent); }
+  .encre-sur-accent { color: var(--couleur-sur-accent); }
+
+  .sens { padding: var(--espace-4); border-radius: var(--rayon-moyen); background: var(--couleur-surface); }
+  .sens ul { margin: 0; padding: 0; list-style: none; }
+  .sens li { padding-block: var(--espace-2); border-block-end: 3px solid; font-weight: 600; }
+  .sens-rubrique-monde { color: var(--rubrique-monde); }
+  .sens-rubrique-algerie { color: var(--rubrique-algerie); }
+  .sens-rubrique-guerres { color: var(--rubrique-guerres); }
+  .sens-rubrique-ia { color: var(--rubrique-ia); }
+  .sens-rubrique-science { color: var(--rubrique-science); }
+  .sens-rubrique-sante { color: var(--rubrique-sante); }
+  .sens .sens-loi-newton { border-block-end-style: dashed; color: var(--loi-newton); }
+  .sens-loi-einstein { color: var(--loi-einstein); }
+  .sens .sens-loi-changee { border-block-end-style: dotted; color: var(--loi-changee); }
+
+  .taille { margin: 0 0 var(--espace-2); font-family: var(--police-titre); font-weight: var(--graisse-titre); line-height: var(--interligne-titre); overflow-wrap: anywhere; }
+  .taille-chiffre { font-family: var(--police-chiffre); font-size: var(--texte-chiffre); font-weight: var(--graisse-chiffre); font-variant-numeric: lining-nums tabular-nums; }
+  .taille-titre-1 { font-family: var(--police-une); font-size: var(--texte-titre-1); }
+  .taille-titre-2 { font-size: var(--texte-titre-2); }
+  .taille-titre-3 { font-size: var(--texte-titre-3); }
+  .taille-lecture { font: var(--texte-lecture) / var(--interligne-lecture) var(--police-texte); }
+  .taille-corps { font: var(--texte-corps) / var(--interligne-corps) var(--police-texte); }
+  .taille-note { font: var(--texte-note) / var(--interligne-corps) var(--police-interface); }
+
+  .espaces, .coins, .rails, .trouves { margin: 0; padding: 0; list-style: none; }
+  .espaces { display: grid; gap: var(--espace-1); margin-block-end: var(--espace-5); }
+  .espace { block-size: var(--espace-2); background: var(--couleur-accent); transform-origin: left; animation: demonstration-allonger var(--duree-trajet) var(--courbe-entree) both; }
+  .espace-1 { inline-size: var(--espace-1); }
+  .espace-2 { inline-size: var(--espace-2); }
+  .espace-3 { inline-size: var(--espace-3); }
+  .espace-4 { inline-size: var(--espace-4); }
+  .espace-5 { inline-size: var(--espace-5); }
+  .espace-6 { inline-size: var(--espace-6); }
+  .espace-7 { inline-size: var(--espace-7); }
+  .espace-8 { inline-size: var(--espace-8); }
+  @keyframes demonstration-allonger { from { scale: calc(1 - var(--mouvement)) 1; } }
+  .coins { display: flex; flex-wrap: wrap; gap: var(--espace-4); }
+  .coin { display: grid; place-items: center; inline-size: 5rem; block-size: 5rem; background: var(--couleur-surface-haute); font-size: var(--texte-note); }
+  .coin-petit { border-radius: var(--rayon-petit); }
+  .coin-moyen { border-radius: var(--rayon-moyen); }
+  .coin-grand { border-radius: var(--rayon-grand); }
+  .coin-flottant { border-radius: var(--rayon-moyen); box-shadow: var(--ombre-flottante); }
+
+  .rails { display: grid; gap: var(--espace-3); font-size: var(--texte-note); }
+  .rail { display: block; margin-block-start: var(--espace-2); border-block-end: 2px solid var(--couleur-trait); }
+  /* Le mobile est aussi large que le rail, et porte son point à gauche : 100 % de sa largeur, c'est donc tout le trajet. */
+  .rail-mobile { display: block; transition: translate var(--duree-trajet) var(--courbe-trajet); }
+  .rail-mobile::before { content: ''; display: block; inline-size: 1rem; block-size: 1rem; border-radius: 50%; background: var(--couleur-accent); }
+  .rails[data-arrive='true'] .rail-mobile { translate: calc(100% - 1rem) 0; }
+  .rail-toucher { transition-duration: var(--duree-toucher); transition-timing-function: var(--courbe-entree); }
+  .rail-sortie { transition-duration: var(--duree-sortie); transition-timing-function: var(--courbe-sortie); }
+  .rail-entree { transition-duration: var(--duree-entree); transition-timing-function: var(--courbe-entree); }
+  .rail-recit { transition-duration: var(--duree-recit); transition-timing-function: var(--courbe-entree); }
+
+  .boite { container-type: inline-size; }
+  .boite[data-etroite='true'] { max-inline-size: 13rem; }
+  .fiche-dessin { block-size: 5rem; margin-block-end: var(--espace-3); border-radius: var(--rayon-petit); background: var(--couleur-accent-doux); border-block-end: 3px solid var(--couleur-accent); }
+  @container (width > 18rem) {
+    .boite .carte { display: grid; grid-template-columns: 5rem 1fr; gap: var(--espace-4); }
+    .fiche-dessin { margin: 0; }
+  }
+
+  .morceau { padding: var(--espace-4); border-radius: var(--rayon-moyen); background: var(--couleur-surface); }
+  .morceau p { margin-block-start: 0; }
+  .place { min-block-size: 8rem; }
+  .plat-servi { animation: demonstration-arriver var(--duree-entree) var(--courbe-entree); }
+  @keyframes demonstration-arriver { from { opacity: calc(1 - var(--mouvement)); } }
+  .trouves li { padding-block: var(--espace-3); border-block-end: 1px solid var(--couleur-trait); }
+}

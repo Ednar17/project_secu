@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- Maquette : l'écran de connexion. -->
+<html lang="fr" data-theme="sombre" data-personnalite="unisson">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Se connecter (maquette)</title>
+  <link rel="stylesheet" href="../../site/mouvements/jetons.css">
+  <link rel="stylesheet" href="../../site/mouvements/elements.css">
+  <link rel="stylesheet" href="../../site/styles.css">
+  <link rel="stylesheet" href="maquette.css">
+</head>
+<body>
+  <div class="barre-maquette" role="note">
+    <strong>Maquette, rien n’est envoyé.</strong>
+    <a href="index.html">Tous les écrans</a>
+    <label for="etat">État <select id="etat" autocomplete="off">
+      <option value="vide">Au départ</option>
+      <option value="identifiants">Adresse ou mot de passe refusés (401)</option>
+      <option value="finie">Session finie pendant qu’on écrivait</option>
+      <option value="attente">Envoi en cours</option>
+      <option value="origine">Accès refusé (403)</option>
+      <option value="incertain">Réponse perdue</option>
+      <option value="trop">Trop de demandes (429)</option>
+      <option value="lente">Trop lent (408)</option>
+      <option value="indisponible">Serveur indisponible (503)</option>
+      <option value="panne">Panne du serveur (500)</option>
+    </select></label>
+  </div>
+  <header class="entete">
+    <div class="entete-interieur">
+      <a class="marque" href="index.html">Films et séries</a>
+      <nav class="navigation" aria-label="Compte">
+        <ul>
+          <li><a href="connexion.html" aria-current="page">Se connecter</a></li>
+          <li><a href="inscription.html">Créer un compte</a></li>
+        </ul>
+      </nav>
+      <button class="bouton-theme" type="button" id="bouton-theme">Thème&nbsp;: sombre</button>
+    </div>
+  </header>
+  <main class="vue">
+    <div class="ecran">
+    <h1 class="titre-vue" tabindex="-1"><span class="insecable">Avez-vous</span> déjà un compte&nbsp;?</h1>
+    <div class="annonce" role="status" data-focus tabindex="-1" data-si="finie" hidden>Votre session est finie&nbsp;: elle se ferme après 15 minutes sans activité. Votre texte vous attend, il reviendra après la connexion.</div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="identifiants" hidden>
+      <p><strong>Adresse ou mot de passe refusés.</strong> Vérifiez les deux, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="origine" hidden>
+      <p><strong>Votre demande a été refusée.</strong> Rechargez la page, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="incertain" hidden>
+      <p><strong>La réponse s’est perdue.</strong> Vous êtes peut-être connecté&nbsp;: ouvrez votre profil pour le savoir.</p>
+      <a class="bouton" href="profil.html">Ouvrir mon profil</a>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="trop" hidden>
+      <p><strong>Trop de demandes.</strong> Vous n’êtes pas connecté. Attendez une minute, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="lente" hidden>
+      <p><strong>La demande a mis trop de temps.</strong> Vous n’êtes pas connecté. Vérifiez votre connexion internet, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="indisponible" hidden>
+      <p><strong>Le site est momentanément indisponible.</strong> Vous n’êtes pas connecté. Recommencez dans quelques minutes.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="panne" hidden>
+      <p><strong>Le site a eu un problème.</strong> Vous n’êtes pas connecté. Ce n’est pas de votre faute&nbsp;: recommencez plus tard.</p>
+    </div>
+    <form method="post" novalidate data-suite="profil.html">
+      <div class="champ">
+        <label for="courriel">Votre adresse électronique</label>
+        <input id="courriel" type="email" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="champ">
+        <label for="motdepasse">Votre mot de passe</label>
+        <input id="motdepasse" type="password" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button class="bouton bouton-plein" type="submit" data-si="vide identifiants finie origine incertain trop lente indisponible panne">Me connecter</button>
+        <button class="bouton bouton-plein" type="button" disabled data-si="attente" hidden>Connexion en cours…</button>
+      </div>
+    </form>
+    <p>Pas encore&nbsp;? <a class="lien" href="inscription.html">Créer un compte</a></p>
+    </div>
+  </main>
+  <script type="module" src="maquette.js"></script>
+</body>
+</html>

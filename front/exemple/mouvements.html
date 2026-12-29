@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- La démonstration des mouvements de Nervure. -->
+<html lang="fr" data-theme="sombre">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Les mouvements de Nervure</title>
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../transitions/entre-pages.css">
+  <script src="../mouvements/ouverture.js" data-cle="nervure-"></script>
+  <script src="../transitions/entre-pages.js"></script>
+  <link rel="stylesheet" href="../mouvements/jetons.css">
+  <link rel="stylesheet" href="../transitions/transitions.css">
+  <link rel="stylesheet" href="../mouvements/passages.css">
+  <link rel="stylesheet" href="../mouvements/defilement.css">
+  <link rel="stylesheet" href="../mouvements/elements.css">
+  <link rel="stylesheet" href="mouvements.css">
+  <link rel="stylesheet" href="vignettes/passages.css">
+  <link rel="stylesheet" href="vignettes/defilement.css">
+  <link rel="stylesheet" href="vignettes/elements.css">
+  <script type="module" src="mouvements.js" blocking="render"></script>
+</head>
+<body>
+  <header class="barre">
+    <a class="marque" href="#haut">Nervure</a>
+    <div class="reglages" role="group" aria-label="Réglages de la page">
+      <button type="button" id="theme"></button>
+      <button type="button" id="ralenti" aria-pressed="false">Au ralenti</button>
+      <button type="button" id="mouvement" aria-pressed="false">Moins de mouvement</button>
+    </div>
+    <div class="barre-de-lecture" aria-hidden="true"></div>
+  </header>
+  <main id="haut">
+    <div class="ouverture">
+      <div>
+        <h1>Chaque mouvement a une raison</h1>
+        <p class="chapeau">Touchez, rejouez, ralentissez. Sous chaque exemple, trois lignes disent ce qui bouge, qui s’en charge, et ce qui se passe quand le navigateur ne sait pas faire.</p>
+        <p><a class="lien" href="carnet.html">Voir ces mouvements dans une vraie page</a></p>
+        <nav id="sommaire" aria-label="Les cinq parties de la page"></nav>
+      </div>
+      <div id="feuille"></div>
+    </div>
+    <div id="familles"></div>
+    <section class="famille" aria-labelledby="titre-savoirs">
+      <header class="famille-tete">
+        <h2 id="titre-savoirs">Ce que sait faire votre navigateur</h2>
+        <p>Un « non » n’est pas une panne : la page est la même, elle bouge un peu moins.</p>
+      </header>
+      <div class="tableau">
+        <table>
+          <thead><tr><th scope="col">Savoir</th><th scope="col">Ici</th><th scope="col">Sans lui</th></tr></thead>
+          <tbody id="savoirs"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

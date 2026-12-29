@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- Le petit exemple : une liste de courses écrite avec Nervure. -->
+<html lang="fr" data-theme="sombre">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Le petit exemple : une liste de courses</title>
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <script src="../mouvements/ouverture.js" data-cle="nervure-"></script>
+  <link rel="stylesheet" href="exemple.css">
+  <link rel="modulepreload" href="../noyau/noyau.js">
+  <link rel="modulepreload" href="../noyau/signaux.js">
+  <link rel="modulepreload" href="../noyau/dom.js">
+  <link rel="modulepreload" href="../noyau/regles.js">
+  <link rel="modulepreload" href="../noyau/liste.js">
+  <link rel="modulepreload" href="../noyau/scene.js">
+  <link rel="modulepreload" href="../recettes/theme.js">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Pages">
+      <a href="#/">Mes courses</a>
+      <a href="#/aide">Aide</a>
+    </nav>
+    <button type="button" id="theme"></button>
+  </header>
+  <main>
+    <p>Chargement…</p>
+  </main>
+</body>
+</html>

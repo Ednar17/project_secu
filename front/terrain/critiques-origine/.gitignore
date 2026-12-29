@@ -1,0 +1,5 @@
+# Dossiers de travail des essais du serveur (créés puis effacés par tests/serveur.test.js)
+tests/.travail-*/
+# Sorties d'une compilation de l'esquisse dans le langage (jamais suivies)
+backend/sortie/
+node_modules/

@@ -1,0 +1,5 @@
+// attendu: T017 ligne 4
+// Dans le corps d'une route, un nom designe un de ses parametres : `m` n'en est pas un.
+route GET /suivant (n: Int<0..1000>) -> Int {
+  return m + 1
+}

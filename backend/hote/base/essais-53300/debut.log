@@ -1,0 +1,6 @@
+2026-12-22 12:00:00.100 CET [4100] LOG:  starting PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35221, 64-bit
+2026-12-22 12:00:00.110 CET [4100] LOG:  listening on IPv4 address "127.0.0.1", port 54329
+2026-12-22 12:00:00.160 CET [4112] LOG:  database system was shut down at 2026-12-22 11:58:41 CET
+2026-12-22 12:00:00.190 CET [4100] LOG:  database system is ready to accept connections
+2026-12-22 12:03:40.020 CET [4204] FATAL:  too many connections for role "dv_bdg_hpl"
+2026-12-22 12:03:40.070 CET [4208] FATAL:  sorry, too many clients already

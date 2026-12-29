@@ -1,0 +1,9 @@
+// attendu: S004 ligne 5
+// Un Text sans taille maximale.
+table Journal {
+  id: Id
+  ligne: Text
+  access read when never
+  access write when never
+  access delete when never
+}

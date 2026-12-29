@@ -1,0 +1,78 @@
+/* La feuille des passages : à charger avant celle du site, qui peut changer ces réglages.
+   Des durées courtes : on montre d'où l'on vient, on ne fait pas attendre. Ce sont celles de mouvements/jetons.css quand le site
+   l'a chargée ; la valeur après la virgule sert à celui qui n'a que cette feuille. */
+
+:root {
+  --passage-fondu: var(--duree-entree, 240ms);
+  --passage-trajet: var(--duree-trajet, 320ms);
+  --passage-courbe: var(--courbe-trajet, cubic-bezier(0.4, 0, 0.2, 1));
+  /* Assez pour lire le sens, pas assez pour traverser l'écran. */
+  --passage-pas: var(--pas-long, 2rem);
+}
+
+/* Pendant le fondu, un clic va à la nouvelle vue : sans cette ligne, la photo le prendrait et il serait perdu. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Les deux photos ont la même durée et la même courbe : ce qui est pareil dans les deux vues (un en-tête) ne clignote pas. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--passage-fondu);
+  animation-timing-function: ease-out;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--passage-trajet);
+  animation-timing-function: var(--passage-courbe);
+}
+
+/* Le sens (`sens` de passer.js). Avancer : l'ancienne vue part vers la gauche, la nouvelle vient de la droite. Revenir : l'inverse.
+   En arabe, le livre se feuillette dans l'autre sens : --passage-cote retourne tout. */
+:root { --passage-cote: 1; }
+:root[dir='rtl'] { --passage-cote: -1; }
+:root[data-sens~='avancer'] { --passage-elan: calc(var(--passage-pas) * var(--passage-cote)); }
+:root[data-sens~='revenir'] { --passage-elan: calc(var(--passage-pas) * var(--passage-cote) * -1); }
+
+@keyframes nervure-quitter { to { opacity: 0; translate: calc(var(--passage-elan) * -1) 0; } }
+@keyframes nervure-gagner { from { opacity: 0; translate: var(--passage-elan) 0; } }
+
+/* Toute la page ; ou seulement le partage « vue » s'il y en a un, et le reste de la page, lui, ne bouge pas. */
+:root[data-sens]:not([data-sens~='vue'])::view-transition-old(root),
+:root[data-sens~='vue']::view-transition-old(vue) {
+  animation-name: nervure-quitter;
+  animation-duration: var(--passage-trajet);
+  animation-timing-function: var(--passage-courbe);
+}
+
+:root[data-sens]:not([data-sens~='vue'])::view-transition-new(root),
+:root[data-sens~='vue']::view-transition-new(vue) {
+  animation-name: nervure-gagner;
+  animation-duration: var(--passage-trajet);
+  animation-timing-function: var(--passage-courbe);
+}
+
+/* La vue ne déborde pas sur ses voisines pendant qu'elle glisse. */
+::view-transition-group(vue) { overflow: clip; }
+
+/* passer.js ne filme déjà pas dans ce cas ; ceci vaut pour qui appellerait le navigateur directement. Le choix fait dans la page passe
+   devant celui du système, dans les deux sens. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-mouvement='oui'])::view-transition-group(*),
+  :root:not([data-mouvement='oui'])::view-transition-old(*),
+  :root:not([data-mouvement='oui'])::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+:root[data-mouvement='non']::view-transition-group(*),
+:root[data-mouvement='non']::view-transition-old(*),
+:root[data-mouvement='non']::view-transition-new(*) {
+  animation: none !important;
+}
+
+/* tranches.js : on ne regarde pas la page, tout s'arrête et reprendra au même point. */
+:root[data-cachee] *,
+:root[data-cachee] *::before,
+:root[data-cachee] *::after {
+  animation-play-state: paused !important;
+}

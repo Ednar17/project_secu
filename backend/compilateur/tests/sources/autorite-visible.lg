@@ -1,0 +1,26 @@
+// La meme regle, User lisible par tous : elle semble demander un chef, et n'en demande aucun. Refusee (S013).
+table User {
+  id: Id
+  email: Email
+  chef: Bool
+  access read when connected
+  access write when never
+  access delete when never
+}
+table Project {
+  id: Id
+  creator: Ref<User>
+  name: Text<1..100>
+  access read when creator == me or exists Member(project == this, user == me)
+  access write when creator == me
+  access delete when never
+}
+table Member {
+  id: Id
+  project: Ref<Project>
+  user: Ref<User>
+  par: Ref<User>
+  access read when user == me
+  access write when user == me and exists User(id == par, chef == true)
+  access delete when user == me
+}

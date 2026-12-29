@@ -1,0 +1,10 @@
+// attendu: T003 ligne 6
+// Deux champs du meme nom dans une table.
+table Journal {
+  id: Id
+  ligne: Text<1..500>
+  ligne: Int
+  access read when never
+  access write when never
+  access delete when never
+}

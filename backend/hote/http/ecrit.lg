@@ -1,0 +1,39 @@
+// attendu: OK
+// Le module des essais de l'origine dans hote\http\EssaisHttp.java, compile avec --http par
+// hote\http\http.ps1. GET /suivant ne lit pas la base : elle est servie. POST /notes cree une note, DELETE /notes en
+// supprime une : une route qui ecrit est toujours `connected` (S015), le serveur lui repond 401 sans badge, apres le
+// controle de l'origine et le refus de tout corps. Ces essais n'ouvrent
+// aucune base.
+
+type Title = Text<1..200>
+
+table User {
+  id: Id
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  title: Title
+  public: Bool
+
+  access read when public or author == me
+  access write when author == me
+  access delete when author == me
+}
+
+route POST /notes connected (title: Title, public: Bool) -> Ref<Note> {
+  return Note.create { author: me, title: title, public: public }
+}
+
+route DELETE /notes connected (id: Ref<Note>) -> Ref<Note> {
+  return Note.delete(id)
+}
+
+route GET /suivant (n: Int<0..1000>) -> Int {
+  return n + 1
+}

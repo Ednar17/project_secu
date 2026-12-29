@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- Maquette : la déconnexion. -->
+<html lang="fr" data-theme="sombre" data-personnalite="unisson">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Se déconnecter (maquette)</title>
+  <link rel="stylesheet" href="../../site/mouvements/jetons.css">
+  <link rel="stylesheet" href="../../site/mouvements/elements.css">
+  <link rel="stylesheet" href="../../site/styles.css">
+  <link rel="stylesheet" href="maquette.css">
+</head>
+<body>
+  <div class="barre-maquette" role="note">
+    <strong>Maquette, rien n’est envoyé.</strong>
+    <a href="index.html">Tous les écrans</a>
+    <label for="etat">État <select id="etat" autocomplete="off">
+      <option value="question">Au départ</option>
+      <option value="attente">Envoi en cours</option>
+      <option value="faite">Déconnecté</option>
+      <option value="echec">Déconnexion en échec</option>
+    </select></label>
+  </div>
+  <header class="entete">
+    <div class="entete-interieur">
+      <a class="marque" href="index.html">Films et séries</a>
+      <nav class="navigation" aria-label="Compte">
+        <ul>
+          <li><a href="profil.html">Mon profil</a></li>
+          <li><a href="critique.html">Écrire</a></li>
+          <li><a href="deconnexion.html" aria-current="page">Se déconnecter</a></li>
+        </ul>
+      </nav>
+      <button class="bouton-theme" type="button" id="bouton-theme">Thème&nbsp;: sombre</button>
+    </div>
+  </header>
+  <main class="vue">
+    <div class="ecran">
+    <h1 class="titre-vue" tabindex="-1" data-si="question attente">Voulez-vous vous déconnecter&nbsp;?</h1>
+    <h1 class="titre-vue" tabindex="-1" data-si="faite" hidden>Vous êtes déconnecté</h1>
+    <h1 class="titre-vue" tabindex="-1" data-si="echec" hidden>Vous êtes peut-être encore connecté</h1>
+    <div class="message" data-si="question">
+      <p>Un texte que vous n’avez pas publié sera perdu.</p>
+      <div class="actions">
+        <button class="bouton bouton-plein" type="button" data-suite="faite">Me déconnecter</button>
+        <a class="bouton bouton-secondaire" href="profil.html">Rester connecté</a>
+      </div>
+    </div>
+    <div class="actions" data-si="attente" hidden><button class="bouton bouton-plein" type="button" disabled>Déconnexion en cours…</button></div>
+    <div class="message" data-si="faite" hidden>
+      <p>Sur cet appareil, plus personne ne peut écrire en votre nom.</p>
+      <a class="bouton bouton-plein" href="connexion.html">Me reconnecter</a>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="echec" hidden>
+      <p><strong>La déconnexion n’a pas abouti.</strong> Votre session est peut-être encore ouverte sur cet appareil. Si d’autres personnes s’en servent, ne partez pas avant d’avoir réessayé.</p>
+    </div>
+    <div class="message" data-si="echec" hidden>
+      <button class="bouton bouton-plein" type="button" data-suite="faite">Réessayer</button>
+      <p class="aide">Si rien n’y fait, la session se ferme toute seule après 15 minutes sans activité.</p>
+    </div>
+    </div>
+  </main>
+  <script type="module" src="maquette.js"></script>
+</body>
+</html>

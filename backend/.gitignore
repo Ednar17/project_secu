@@ -1,0 +1,6 @@
+out/
+*.partiel
+*.tmp
+*.class
+.env
+.env.*

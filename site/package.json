@@ -1,0 +1,14 @@
+{
+  "name": "unisson",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Agrégateur d'avis sur les films et les séries, sans dépendance.",
+  "type": "module",
+  "engines": {
+    "node": ">=18.15"
+  },
+  "scripts": {
+    "test": "node ../.github/essais.mjs tests front-maison/essais",
+    "site": "node serveur/serveur.js"
+  }
+}

@@ -1,0 +1,37 @@
+# langage:genere manifeste.txt
+format	2
+compilateur	etape-1
+empreinte	source	921f3fb57e35c4d32ddae7110bb1ae793df31e4f4b66962e7d1d654647464a7b
+empreinte	module.wasm	684218b6d28db55cb76e6afe2e0d9b742fd3942ff54720e83889ccccfeaf5d66
+empreinte	schema.sql	61f3e069370747536b42a8033749c5632c323bcac8c0a81afeab08c39d7bc8ba
+memoire	124	124
+import	hote	refuser	fonction	i32	-
+import	hote	Note.all	fonction	i32,i32	i32
+import	hote	Note.create	fonction	i32,i32,i32,i32,i32	i64,i64
+import	hote	Note.delete	fonction	i64,i64	i64,i64
+import	hote	Share.create	fonction	i64,i64,i64,i64	i64,i64
+import	hote	Share.delete	fonction	i64,i64	i64,i64
+import	hote	Note.page	fonction	i32,i32,i32,i64,i64	i32,i32
+export	POST /notes	fonction	i32,i32	i64,i64
+export	DELETE /notes/:id	fonction	i32,i32	i64,i64
+export	POST /shares	fonction	i32,i32	i64,i64
+export	DELETE /shares/:id	fonction	i32,i32	i64,i64
+export	GET /notes	fonction	-	i32,i32
+export	reserver	fonction	i32	i32
+export	http GET /notes	fonction	i32,i32	i32,i32
+export	memoire	memoire
+route	POST /notes	title:Text<1..200>,body:Text<0..20000>,public:Bool	Ref<Note>	connecte
+route	DELETE /notes/:id	id:Ref<Note>	Ref<Note>	connecte
+route	POST /shares	note:Ref<Note>,with:Ref<User>	Ref<Share>	connecte
+route	DELETE /shares/:id	id:Ref<Share>	Ref<Share>	connecte
+route	GET /notes	-	List<Note>	connecte
+requete	Note.all	Note	100	49	id:Id,author:Ref<User>,title:Text<1..200>,body:Text<0..20000>,public:Bool	SELECT "id", "author", "title", "body", "public" FROM "public"."Note" ORDER BY "id"
+lecture	GET /notes	Note.all	connecte
+page	Note.page	Note	20	80800	SELECT DISTINCT ON ("id") "id", "author", "title", "body", "public" FROM ((SELECT "id", "author", "title", "body", "public" FROM "public"."Note" WHERE "public" AND "id" >= ? ORDER BY "id" LIMIT 21) UNION ALL (SELECT "id", "author", "title", "body", "public" FROM "public"."Note" WHERE "author" = NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid AND "id" >= ? ORDER BY "id" LIMIT 21) UNION ALL (SELECT "t$1"."id", "t$1"."author", "t$1"."title", "t$1"."body", "t$1"."public" FROM (WITH RECURSIVE "s$1"("k$1", "n$1") AS ((SELECT "note", 1 FROM "public"."Share" WHERE ("with", "note") >= (NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid, ?) AND ("with") <= (NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid) ORDER BY "with", "note" LIMIT 1) UNION ALL SELECT (SELECT "note" FROM "public"."Share" WHERE ("with", "note") > (NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid, "s$1"."k$1") AND ("with") <= (NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid) ORDER BY "with", "note" LIMIT 1), "s$1"."n$1" + 1 FROM "s$1" WHERE "s$1"."k$1" IS NOT NULL AND "s$1"."n$1" < 21) SELECT "k$1" FROM "s$1") AS "e$1" JOIN "public"."Note" AS "t$1" ON "t$1"."id" = "e$1"."k$1")) AS "p$1" ORDER BY "id" LIMIT 21	SELECT DISTINCT ON ("id") "id", "author", "title", "body", "public" FROM ((SELECT "id", "author", "title", "body", "public" FROM "public"."Note" WHERE "public" AND "id" > ? ORDER BY "id" LIMIT 21) UNION ALL (SELECT "id", "author", "title", "body", "public" FROM "public"."Note" WHERE "author" = NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid AND "id" > ? ORDER BY "id" LIMIT 21) UNION ALL (SELECT "t$1"."id", "t$1"."author", "t$1"."title", "t$1"."body", "t$1"."public" FROM (WITH RECURSIVE "s$1"("k$1", "n$1") AS ((SELECT "note", 1 FROM "public"."Share" WHERE ("with", "note") > (NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid, ?) AND ("with") <= (NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid) ORDER BY "with", "note" LIMIT 1) UNION ALL SELECT (SELECT "note" FROM "public"."Share" WHERE ("with", "note") > (NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid, "s$1"."k$1") AND ("with") <= (NULLIF(pg_catalog.current_setting('app.user_id', true), '')::uuid) ORDER BY "with", "note" LIMIT 1), "s$1"."n$1" + 1 FROM "s$1" WHERE "s$1"."k$1" IS NOT NULL AND "s$1"."n$1" < 21) SELECT "k$1" FROM "s$1") AS "e$1" JOIN "public"."Note" AS "t$1" ON "t$1"."id" = "e$1"."k$1")) AS "p$1" ORDER BY "id" LIMIT 21	public;author=me;Share(note,with=me)
+ecriture	POST /notes	Note.create	id:Id,title:Text<1..200>,body:Text<0..20000>,public:Bool,author:Ref<User>	author	122262	INSERT INTO "public"."Note" ("id", "title", "body", "public", "author") VALUES (?, ?, ?, ?, ?)
+ecriture	DELETE /notes/:id	Note.delete	id:Id	-	36	DELETE FROM ONLY "public"."Note" WHERE "id" = ?
+ecriture	POST /shares	Share.create	id:Id,note:Ref<Note>,with:Ref<User>,owner:Ref<User>	owner	1118	INSERT INTO "public"."Share" ("id", "note", "with", "owner") VALUES (?, ?, ?, ?)
+ecriture	DELETE /shares/:id	Share.delete	id:Id	-	36	DELETE FROM ONLY "public"."Share" WHERE "id" = ?
+badge	User	id	email	password	Text<15..200>	43200000	900000	5	60000	app_badge
+role	app
+fin

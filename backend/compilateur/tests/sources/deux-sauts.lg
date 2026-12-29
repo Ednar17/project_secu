@@ -1,0 +1,33 @@
+// Deux sauts : on cree sa propre equipe, puis son adhesion ; S013 attendu.
+table User {
+  id: Id
+  email: Email
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+table Project {
+  id: Id
+  creator: Ref<User>
+  name: Text<1..100>
+  access read when creator == me or exists Member(project == this, user == me)
+  access write when creator == me or exists Member(project == this, user == me, owner == true)
+  access delete when never
+}
+table Team {
+  id: Id
+  creator: Ref<User>
+  access read when creator == me
+  access write when creator == me
+  access delete when creator == me
+}
+table Member {
+  id: Id
+  project: Ref<Project>
+  user: Ref<User>
+  team: Ref<Team>
+  owner: Bool
+  access read when user == me
+  access write when user == me and team.creator == me
+  access delete when user == me
+}

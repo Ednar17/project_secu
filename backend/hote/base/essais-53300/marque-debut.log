@@ -1,0 +1,2 @@
+2026-12-22 12:09:59.000 CET [4990] LOG:  langage-marque debut 00000000000000000000000000000001
+2026-12-22 12:09:59.000 CET [4990] CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE

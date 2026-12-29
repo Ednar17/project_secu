@@ -1,0 +1,24 @@
+// attendu: T025 ligne 18
+// Un nom public (`handle`) que rien ne rend unique : deux comptes porteraient le meme, ou deux qui se ressemblent.
+type Password = Text<15..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Profil {
+  id: Id
+  compte: Ref<User>
+  pseudo: Text<3..30> handle
+  unique (compte)
+
+  access read when connected
+  access write when compte == me
+  access delete when never
+}

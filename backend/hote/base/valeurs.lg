@@ -1,0 +1,25 @@
+// Voir hote\base\EssaisEcriture.java, W43 : une table qui porte un Int borne et un texte court,
+// pour jouer contre la base la seconde barriere de l'hote (EcritureEnCours.ecrire et texteDonne dans Hote.java). Au
+// banc, le module de ce source est remplace par un module ecrit a la main, qui passe a hote.Mesure.create des valeurs
+// que le module du compilateur n'ecrirait jamais (son sas les refuse avant) ; le manifeste et le schema restent ceux
+// que le compilateur ecrit pour ce source (base dv_ecriture_valeurs).
+table User {
+  id: Id
+  email: Email
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+table Mesure {
+  id: Id
+  author: Ref<User>
+  note: Int<0..10>
+  titre: Text<1..3>
+  access read when author == me
+  access write when author == me
+  access delete when author == me
+}
+
+route POST /mesures connected (note: Int<0..10>, titre: Text<1..3>) -> Ref<Mesure> {
+  return Mesure.create { author: me, note: note, titre: titre }
+}

@@ -1,0 +1,23 @@
+// attendu: T022 ligne 18
+// L'unicite d'un `Email` dirait qui a deja donne cette adresse.
+type Password = Text<15..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Abonne {
+  id: Id
+  adresse: Email
+  unique (adresse)
+
+  access read when never
+  access write when never
+  access delete when never
+}

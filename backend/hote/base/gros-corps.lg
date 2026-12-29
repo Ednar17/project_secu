@@ -1,0 +1,40 @@
+// attendu: OK
+// Une route dont le corps est gros (12,6 Mo au plus). Joue par
+// hote\base\EssaisEtat.java (ET22) : 32 lecteurs tiennent chacun un corps, sous le plus petit tas que l'hote admet.
+type Password = Text<15..200>
+type Gros = Text<0..700_000>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+badge {
+  table: User
+  login: email
+  secret: password
+  session: 12 h
+  idle: 15 min
+  attempts: 5 per minute
+}
+
+table Depot {
+  id: Id
+  author: Ref<User>
+  un: Gros
+  deux: Gros
+  trois: Gros
+
+  access read when author == me
+  access write when author == me
+  access delete when never
+}
+
+route POST /depots connected (un: Gros, deux: Gros, trois: Gros) -> Ref<Depot> {
+  return Depot.create { author: me, un: un, deux: deux, trois: trois }
+}

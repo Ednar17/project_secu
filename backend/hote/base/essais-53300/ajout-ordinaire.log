@@ -1,0 +1,5 @@
+2026-12-22 12:10:01.000 CET [5000] ERROR:  duplicate key value violates unique constraint "Note_pkey"
+2026-12-22 12:10:01.000 CET [5000] STATEMENT:  INSERT INTO "public"."Note" ("id", "author", "title", "body") VALUES ($1, $2, $3, $4)
+2026-12-22 12:10:09.950 CET [5076] FATAL:  too many connections for role "dv_bdg_hpl"
+2026-12-22 12:10:10.020 CET [5080] FATAL:  too many connections for role "dv_bdg_hpl"
+2026-12-22 12:10:11.300 CET [5071] FATAL:  terminating connection due to administrator command

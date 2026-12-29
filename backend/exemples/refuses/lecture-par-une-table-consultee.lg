@@ -1,0 +1,30 @@
+// attendu: S014 ligne 28
+// La regle de lecture d'Objet ne nomme pas `me`, mais elle lit la boite de l'objet (`boite.visible`) : PostgreSQL
+// lit cette boite sous la regle de Boite, qui depend de `me`. La route sans utilisateur est donc refusee aussi.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Boite {
+  id: Id
+  visible: Bool
+  owner: Ref<User>
+  access read when owner == me
+  access write when owner == me
+  access delete when owner == me
+}
+
+table Objet {
+  id: Id
+  boite: Ref<Boite>
+  access read when boite.visible
+  access write when never
+  access delete when never
+}
+
+route GET /objets -> List<Objet> {
+  return Objet.all()
+}

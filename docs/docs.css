@@ -1,0 +1,58 @@
+/* La documentation : une colonne, deux thèmes. Le sombre est celui de départ. */
+:root {
+  color-scheme: dark;
+  --fond: #14161b; --surface: #1e2128; --texte: #eceef2; --doux: #b0b6c3; --trait: #363b47; --vif: #8fc7ff;
+}
+:root[data-theme="clair"] {
+  color-scheme: light;
+  --fond: #fbfaf7; --surface: #efede7; --texte: #1c1e23; --doux: #545a66; --trait: #d3cfc5; --vif: #0b5cab;
+}
+
+/* Les deux langues sont dans la page ; une seule se montre. */
+html[lang="en"] body [lang="fr"], html[lang="fr"] body [lang="en"] { display: none; }
+html[data-theme="sombre"] .vers-sombre, html[data-theme="clair"] .vers-clair { display: none; }
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; }
+body {
+  max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.1rem 4rem;
+  background: var(--fond); color: var(--texte); font: 1.0625rem/1.65 system-ui, "Segoe UI", sans-serif;
+}
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
+header p { flex-basis: 100%; margin: .2rem 0 0; color: var(--doux); }
+h1 { margin: 0; font-size: 1.5rem; }
+h2 { margin: 2rem 0 .5rem; font-size: 1.75rem; line-height: 1.25; }
+h3 { margin: 2.4rem 0 .5rem; font-size: 1.2rem; }
+.intro { font-size: 1.15rem; }
+.source { margin-top: -.4rem; color: var(--doux); font-size: .9rem; }
+li + li { margin-top: .3rem; }
+ul { padding-left: 1.2rem; }
+
+.reglages { display: flex; gap: .5rem; }
+button {
+  min-height: 2.75rem; padding: 0 .9rem; border: 1px solid var(--trait); border-radius: .6rem;
+  background: transparent; color: var(--texte); font: inherit; font-size: .95rem; cursor: pointer;
+}
+button:hover { border-color: var(--vif); }
+
+.onglets {
+  position: sticky; top: 0; display: flex; margin-top: 1.6rem;
+  background: var(--fond); border-bottom: 1px solid var(--trait);
+}
+.onglet {
+  flex: 1; padding: .8rem .5rem; border-bottom: 3px solid transparent;
+  color: var(--doux); font-weight: 600; text-align: center; text-decoration: none;
+}
+.onglet:hover { color: var(--texte); }
+.onglet[aria-selected="true"] { border-bottom-color: var(--vif); color: var(--texte); }
+
+code { font: .92em/1.55 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+pre { overflow-x: auto; padding: 1rem; border-radius: .7rem; background: var(--surface); }
+pre code { overflow-wrap: normal; }
+img { display: block; max-width: 100%; height: auto; border: 1px solid var(--trait); border-radius: .7rem; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--trait); color: var(--doux); }
+summary { padding: .6rem 0; color: var(--texte); font-weight: 600; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--vif); outline-offset: 3px; }
+/* La barre d'onglets reste en haut : le titre s'arrête en dessous. */
+.panneau { display: flow-root; scroll-margin-top: 3.6rem; }
+.panneau:focus:not(:focus-visible) { outline: none; }

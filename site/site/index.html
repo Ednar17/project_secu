@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre" data-personnalite="unisson">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Films et séries : les notes de la presse et du public réunies sur une même échelle, d'où elles viennent, et si elles s'accordent.">
+  <!-- Le nom du site ne s'écrit que dans reglages.js : app.js le pose dans le bandeau et l'ajoute au titre de l'onglet. -->
+  <title>Films et séries</title>
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <!-- Le thème retenu, posé avant le premier affichage : un script que la page attend, d’où sa place et sa taille. -->
+  <script src="mouvements/ouverture.js" data-cle=""></script>
+  <!-- Les jetons et les mouvements du noyau d'abord, la feuille du site ensuite : c'est elle qui a le dernier mot. -->
+  <link rel="stylesheet" href="mouvements/jetons.css">
+  <link rel="stylesheet" href="transitions/transitions.css">
+  <link rel="stylesheet" href="mouvements/passages.css">
+  <link rel="stylesheet" href="mouvements/defilement.css">
+  <link rel="stylesheet" href="mouvements/elements.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="scenes.css">
+  <link rel="stylesheet" href="affiches.css">
+  <!-- Tous les modules qu'app.js finit par charger, annoncés d'un coup : sans quoi ils se découvrent l'un après l'autre. -->
+  <link rel="modulepreload" href="accueil-critique-donnees.js">
+  <link rel="modulepreload" href="adresses.js">
+  <link rel="modulepreload" href="animation.js">
+  <link rel="modulepreload" href="attributs.js">
+  <link rel="modulepreload" href="catalogue.js">
+  <link rel="modulepreload" href="compteurs.js">
+  <link rel="modulepreload" href="decors.js">
+  <link rel="modulepreload" href="dom.js">
+  <link rel="modulepreload" href="ecrire.js">
+  <link rel="modulepreload" href="exemples.js">
+  <link rel="modulepreload" href="externe.js">
+  <link rel="modulepreload" href="illustrations.js">
+  <link rel="modulepreload" href="lectures.js">
+  <link rel="modulepreload" href="listes.js">
+  <link rel="modulepreload" href="mouvement.js">
+  <link rel="modulepreload" href="notes.js">
+  <link rel="modulepreload" href="mouvements/reglages.js">
+  <link rel="modulepreload" href="mouvements/theme.js">
+  <link rel="modulepreload" href="transitions/finir.js">
+  <link rel="modulepreload" href="transitions/glisser.js">
+  <link rel="modulepreload" href="transitions/passer.js">
+  <link rel="modulepreload" href="graphique/hasard.js">
+  <link rel="modulepreload" href="noyau/dom.js">
+  <link rel="modulepreload" href="noyau/liste.js">
+  <link rel="modulepreload" href="noyau/noyau.js">
+  <link rel="modulepreload" href="noyau/regles.js">
+  <link rel="modulepreload" href="noyau/scene.js">
+  <link rel="modulepreload" href="noyau/signaux.js">
+  <link rel="modulepreload" href="noyau/svg.js">
+  <link rel="modulepreload" href="pieces.js">
+  <link rel="modulepreload" href="rafales.js">
+  <link rel="modulepreload" href="recherche.js">
+  <link rel="modulepreload" href="reglages.js">
+  <link rel="modulepreload" href="references.js">
+  <link rel="modulepreload" href="regles.js">
+  <link rel="modulepreload" href="reseau.js">
+  <link rel="modulepreload" href="saisie.js">
+  <link rel="modulepreload" href="scenes.js">
+  <link rel="modulepreload" href="source.js">
+  <link rel="modulepreload" href="synthese.js">
+  <link rel="modulepreload" href="synthese-avis.js">
+  <link rel="modulepreload" href="syntheses-locales-donnees.js">
+  <link rel="modulepreload" href="traits.js">
+  <link rel="modulepreload" href="vignette.js">
+  <link rel="modulepreload" href="voisines.js">
+  <link rel="modulepreload" href="vue-accueil-critique.js">
+  <link rel="modulepreload" href="vue-agregateur.js">
+  <link rel="modulepreload" href="vue-comptes.js">
+  <link rel="modulepreload" href="vue-rafales.js">
+  <link rel="modulepreload" href="vue-synthese.js">
+  <link rel="modulepreload" href="vue-synthese-ia.js">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="evitement" href="#vue">Aller au contenu</a>
+  <header class="entete">
+    <div class="entete-interieur">
+      <a class="marque" href="#/"><span id="marque-nom"></span></a>
+      <nav class="navigation" aria-label="Navigation principale">
+        <ul>
+          <li><a href="#/" data-lien="accueil">Accueil</a></li>
+          <li><a href="#/films" data-lien="films">Films</a></li>
+          <li><a href="#/series" data-lien="series">Séries</a></li>
+          <li><a href="#/methode" data-lien="methode">D'où viennent les notes</a></li>
+          <li data-comptes hidden><a href="#/profil" data-lien="profil">Mon compte</a></li>
+        </ul>
+      </nav>
+      <button class="bouton-theme" type="button" id="bouton-theme" aria-label="Thème : sombre. Changer de thème"><span class="bouton-theme-texte">Thème&nbsp;: sombre</span></button>
+    </div>
+  </header>
+
+  <!-- Vide tant que rien ne tarde : app.js y écrit « Chargement… » quand la page demandée se fait attendre. -->
+  <p class="attente" id="attente" role="status"></p>
+
+  <p class="bandeau" role="note">
+    <strong>Démonstration, rien n'est enregistré.</strong>
+    Les critiques signées «&nbsp;compte-demo-…&nbsp;» sont des exemples de démonstration, pas des avis réels&nbsp;; les
+    vôtres disparaissent quand vous rechargez la page.
+  </p>
+
+  <main id="vue" class="vue" tabindex="-1">
+    <noscript><p class="avertissement">Ce site a besoin de JavaScript pour afficher les films et les séries.</p></noscript>
+    <div class="chargement">
+      <p class="aide">Chargement…</p>
+      <div class="grille" aria-hidden="true">
+        <div class="squelette"><span class="squelette-affiche"></span><span class="squelette-ligne"></span><span class="squelette-ligne"></span></div>
+        <div class="squelette"><span class="squelette-affiche"></span><span class="squelette-ligne"></span><span class="squelette-ligne"></span></div>
+        <div class="squelette"><span class="squelette-affiche"></span><span class="squelette-ligne"></span><span class="squelette-ligne"></span></div>
+        <div class="squelette"><span class="squelette-affiche"></span><span class="squelette-ligne"></span><span class="squelette-ligne"></span></div>
+        <div class="squelette"><span class="squelette-affiche"></span><span class="squelette-ligne"></span><span class="squelette-ligne"></span></div>
+        <div class="squelette"><span class="squelette-affiche"></span><span class="squelette-ligne"></span><span class="squelette-ligne"></span></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pied">
+    <p>Films et séries d'après Wikidata (domaine public, CC0)&nbsp;; notes d'après Wikidata et, pour les séries, TVmaze (CC BY-SA 4.0)&nbsp;; extraits sur l'accueil de la presse d'après Wikipédia (CC BY-SA 4.0). Aucun
+      des trois n'a vérifié ni approuvé ce site. Prototype <span data-demonstration>sans compte, </span>sans publicité, sans traceur et sans appel extérieur. Aucune affiche&nbsp;: chaque image est dessinée à partir du titre et de la fiche. <span class="marque-etiquette" id="marque-etiquette" hidden>nom de travail</span></p>
+    <p class="pied-liens"><a href="#/methode">D'où viennent les notes</a> · <a href="#/demonstration">Écrire une critique<span data-demonstration> (démonstration)</span></a></p>
+  </footer>
+</body>
+</html>

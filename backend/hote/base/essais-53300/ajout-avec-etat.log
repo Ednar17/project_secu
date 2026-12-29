@@ -1,0 +1,4 @@
+2026-12-22 12:50:01.000 CET [153300] 23505 ERROR:  duplicate key value violates unique constraint "Note_pkey"
+2026-12-22 12:50:09.950 CET [9076] 53300 FATAL:  too many connections for role "dv_bdg_hpl"
+2026-12-22 12:50:10.020 CET [9080] 53300 FATAL:  too many connections for role "dv_bdg_hpl"
+2026-12-22 12:50:11.300 CET [533001] 57P01 FATAL:  terminating connection due to administrator command

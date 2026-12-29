@@ -1,0 +1,18 @@
+// La valeur cite la ligne mais vaut toujours false ; refusee (T015).
+table User {
+  id: Id
+  email: Email
+  banned: Bool
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+table Dossier {
+  id: Id
+  owner: Ref<User>
+  archived: Bool
+  diagnostic: Text<1..500> personal
+  access read when exists User(id == me, banned == (archived and not archived))
+  access write when owner == me
+  access delete when owner == me
+}

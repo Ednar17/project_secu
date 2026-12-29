@@ -1,0 +1,16 @@
+// attendu: T014 ligne 12
+// `List<Table>` n'est que le resultat d'une route qui lit cette table : jamais le type d'un champ.
+table Note {
+  id: Id
+  public: Bool
+  access read when public
+  access write when never
+  access delete when never
+}
+table Carnet {
+  id: Id
+  notes: List<Note>
+  access read when never
+  access write when never
+  access delete when never
+}

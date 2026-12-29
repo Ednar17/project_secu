@@ -1,0 +1,15 @@
+// attendu: T016 ligne 10
+// Les noms en pg_ sont ceux du catalogue de PostgreSQL.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table pg_authid {
+  id: Id
+  access read when never
+  access write when never
+  access delete when never
+}

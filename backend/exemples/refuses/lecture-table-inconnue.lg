@@ -1,0 +1,12 @@
+// attendu: T017 ligne 11
+// `.all()` lit les lignes d'une table declaree : `Notes` n'existe pas (la table s'appelle `Note`).
+table Note {
+  id: Id
+  public: Bool
+  access read when public
+  access write when never
+  access delete when never
+}
+route GET /notes -> List<Note> {
+  return Notes.all()
+}

@@ -1,0 +1,11 @@
+// attendu: X001 ligne 10
+// Lire une seule ligne appartient a une etape suivante : une route lit les lignes d'une table, `Journal.all()` ou `Journal.where(...)`, en cree une, `Journal.create {...}`, en modifie une, `Journal.update(p) {...}`, ou en supprime une, `Journal.delete(p)`.
+table Journal {
+  id: Id
+  access read when never
+  access write when never
+  access delete when never
+}
+route GET /journal -> List<Journal> {
+  return Journal.first()
+}

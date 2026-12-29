@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- La page qui joue les essais de Nervure dans un vrai navigateur. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Essais de Nervure dans le navigateur</title>
+  <link rel="stylesheet" href="../../transitions/transitions.css">
+  <script type="module" src="essais.js"></script>
+</head>
+<body>
+  <h1>Essais de Nervure dans le navigateur</h1>
+  <p id="bilan" role="status">En cours…</p>
+  <p><button type="button" id="rejouer">Rejouer</button></p>
+  <ul id="echecs"></ul>
+  <div id="atelier"></div>
+</body>
+</html>

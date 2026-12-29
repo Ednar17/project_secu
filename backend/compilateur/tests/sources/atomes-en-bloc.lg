@@ -1,0 +1,17 @@
+// Des atomes lies ecrits d'un bloc : le morceau est vrai par construction ; refuse (T015).
+table User {
+  id: Id
+  email: Email
+  banned: Bool
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+table Dossier {
+  id: Id
+  owner: Ref<User>
+  diagnostic: Text<1..500> personal
+  access read when exists User(id == me, banned == false) and (exists User(id == owner, banned == false) or exists User(id == owner, banned == true))
+  access write when owner == me
+  access delete when owner == me
+}

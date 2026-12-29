@@ -1,0 +1,5 @@
+// attendu: X001 ligne 3
+// Une route POST cree une ligne (Table.create) : celle-ci n'ecrit rien.
+route POST /notes (n: Int) -> Int {
+  return n
+}

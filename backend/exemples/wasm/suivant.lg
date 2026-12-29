@@ -1,0 +1,5 @@
+// attendu: OK
+// Tranche 1 : une route qui calcule, sans base, sans texte, sans reseau.
+route GET /suivant (n: Int<0..1000>) -> Int {
+  return n + 1
+}

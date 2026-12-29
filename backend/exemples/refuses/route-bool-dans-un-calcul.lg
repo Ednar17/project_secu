@@ -1,0 +1,5 @@
+// attendu: T008 ligne 4
+// `+`, `-` et les comparaisons ne portent que sur des Int ; un Bool ne peut qu'etre rendu tel quel.
+route GET /plus (b: Bool) -> Int {
+  return b + 1
+}

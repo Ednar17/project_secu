@@ -1,0 +1,36 @@
+// Temoin sur : seul le createur du projet ajoute un membre ; aucun S013 attendu.
+table User {
+  id: Id
+  email: Email
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+table Project {
+  id: Id
+  creator: Ref<User>
+  name: Text<1..100>
+  access read when creator == me or exists Member(project == this, user == me)
+  access write when creator == me or exists Member(project == this, user == me, owner == true)
+  access delete when never
+}
+table Member {
+  id: Id
+  project: Ref<Project>
+  user: Ref<User>
+  owner: Bool
+  access read when user == me
+  access write when exists Project(id == project, creator == me)
+  access delete when user == me
+}
+
+// Le scenario S18e de hote\base\EssaisEcriture.java, a travers les routes. Les tables ci-dessus sont celles de
+// compilateur\tests\sources\sur.lg, mot pour mot (le banc le verifie). La promotion y echoue.
+//
+route POST /members connected (project: Ref<Project>, owner: Bool) -> Ref<Member> {
+  return Member.create { project: project, user: me, owner: owner }
+}
+
+route GET /projects connected -> List<Project> {
+  return Project.all()
+}

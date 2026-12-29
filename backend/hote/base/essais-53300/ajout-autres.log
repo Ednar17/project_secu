@@ -1,0 +1,8 @@
+2026-12-22 12:30:09.950 CET [7076] FATAL:  too many connections for role "dv_bdg_hpl"
+2026-12-22 12:30:10.020 CET [7080] FATAL:  too many connections for role "dv_bdg_hpl"
+2026-12-22 12:30:10.100 CET [7081] FATAL:  sorry, too many clients already
+2026-12-22 12:30:10.200 CET [7082] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+2026-12-22 12:30:10.300 CET [7083] FATAL:  remaining connection slots are reserved for roles with privileges of the "pg_use_reserved_connections" role
+2026-12-22 12:30:10.400 CET [7084] FATAL:  too many connections for database "dv_badge"
+2026-12-22 12:30:10.500 CET [7085] FATAL:  too many connections for role "dv_bdg_hweb"
+2026-12-22 12:30:10.600 CET [7086] FATAL:  too many connections for role "dv_bdg_hpl2"

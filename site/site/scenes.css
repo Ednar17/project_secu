@@ -1,0 +1,99 @@
+/* Les images des œuvres (scenes.js) : leurs couleurs, et les mouvements d'un détail. Chaque scène a huit couleurs, --p0 (le fond) à --p7 ;
+   une palette par œuvre de la démonstration, une par ambiance pour les autres. Une image garde ses couleurs dans les deux thèmes. */
+
+.scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; background: var(--p0); transition: scale var(--duree-toucher) var(--courbe-entree); }
+
+/* La couleur d'une forme pleine (f0 à f7), ou d'un trait (t0 à t7). */
+.f0 { fill: var(--p0); } .f1 { fill: var(--p1); } .f2 { fill: var(--p2); } .f3 { fill: var(--p3); } .f4 { fill: var(--p4); } .f5 { fill: var(--p5); } .f6 { fill: var(--p6); } .f7 { fill: var(--p7); }
+.t0 { stroke: var(--p0); } .t1 { stroke: var(--p1); } .t2 { stroke: var(--p2); } .t3 { stroke: var(--p3); } .t4 { stroke: var(--p4); } .t5 { stroke: var(--p5); } .t6 { stroke: var(--p6); } .t7 { stroke: var(--p7); }
+.trait { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Au survol et au clavier, l'image s'approche d'un pas dans son cadre. */
+:is(.carte, .duel-carte):is(:hover, :focus-visible) .scene { scale: 1.04; }
+
+/* Un détail bouge, à l'écran ou sous le pointeur seulement : translate, rotate et opacity, sans rien d'autre. Chaque boucle part ou
+   revient à l'image fixe. */
+.geste { transform-box: fill-box; transform-origin: center; }
+.geste-tourne { --boucle: motif-tour 40s linear infinite; }
+.geste-retourne { --boucle: motif-tour 40s linear infinite reverse; }
+.geste-aiguille { --boucle: motif-tour 60s linear infinite; transform-origin: 50% 100%; }
+.geste-balance { --boucle: motif-balance 5s ease-in-out infinite alternate; transform-origin: 50% 0; }
+.geste-flotte { --boucle: motif-flotte 6s ease-in-out infinite alternate; }
+.geste-derive { --boucle: motif-glisse 16s ease-in-out infinite alternate; }
+.geste-roule { --boucle: motif-roule 0.7s ease-in-out infinite alternate; }
+.geste-souffle { --boucle: motif-vacille 3.5s ease-in-out infinite alternate; }
+:is(.affiche.a-l-ecran, .affiche:hover, .carte:hover .affiche) .geste { animation: var(--boucle, none); }
+
+@keyframes motif-tour { from { rotate: calc(-360deg * var(--mouvement)); } }
+@keyframes motif-balance { from { rotate: calc(-3deg * var(--mouvement)); } }
+@keyframes motif-flotte { from { translate: 0 calc(-5px * var(--mouvement)); } }
+@keyframes motif-glisse { from { translate: calc(-14px * var(--mouvement)) 0; } }
+@keyframes motif-roule { from { translate: 0 calc(-1.2px * var(--mouvement)); } }
+@keyframes motif-vacille { from { opacity: calc(1 - 0.45 * var(--mouvement)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .geste { animation: none !important; }
+}
+
+:root[data-mouvement='non'] .geste { animation: none !important; }
+
+/* Les palettes des 43 œuvres de la démonstration. */
+.palette-temps-modernes { --p0: #2e2b28; --p1: #4a443b; --p2: #f0dfb4; --p3: #7d7058; --p4: #b79a5e; --p5: #141210; --p6: #c4622d; --p7: #f5e9cc; }
+.palette-citizen-kane { --p0: #12161f; --p1: #31405a; --p2: #cfd6e0; --p3: #2e3748; --p4: #5a4632; --p5: #0a0c12; --p6: #f2a63b; --p7: #eef2f7; }
+.palette-voleur-de-bicyclette { --p0: #b98a4e; --p1: #d9b274; --p2: #ecca8c; --p3: #a8743c; --p4: #6d4a2a; --p5: #2a1c14; --p6: #8f6a44; --p7: #f7e6c0; }
+.palette-rashomon { --p0: #2c3336; --p1: #59666a; --p2: #a9b4b0; --p3: #3b4648; --p4: #4a3d33; --p5: #14171a; --p6: #e8853a; --p7: #c9d4d2; }
+.palette-voyage-a-tokyo { --p0: #f3c9a5; --p1: #f8dfc0; --p2: #f06a45; --p3: #8fa0a8; --p4: #6f98a8; --p5: #23303a; --p6: #a8506a; --p7: #fdf3e0; }
+.palette-sept-samourais { --p0: #4b555a; --p1: #7d8a8c; --p2: #b9c2bd; --p3: #5f6c6e; --p4: #39483c; --p5: #12181a; --p6: #f0a040; --p7: #dfe6e2; }
+.palette-pather-panchali { --p0: #7fb0c4; --p1: #c8dcd6; --p2: #c9b06a; --p3: #56666a; --p4: #8f9a55; --p5: #1f2a26; --p6: #c2452f; --p7: #fbf6e2; }
+.palette-septieme-sceau { --p0: #8b95a0; --p1: #c9ced2; --p2: #3a434c; --p3: #55626e; --p4: #4a4640; --p5: #12151a; --p6: #a03030; --p7: #eef0ee; }
+.palette-quand-passent-les-cigognes { --p0: #5c7c94; --p1: #8fa9b4; --p2: #f0cfa0; --p3: #46586a; --p4: #2f3b44; --p5: #161c24; --p6: #ffb347; --p7: #eef0ea; }
+.palette-vertigo { --p0: #0f3b3e; --p1: #1c5a58; --p2: #b7e08a; --p3: #124a4c; --p4: #0c2c36; --p5: #071a20; --p6: #e0512f; --p7: #d9f0d0; }
+.palette-quatre-cents-coups { --p0: #a9bcc6; --p1: #cfdadd; --p2: #d9c7a0; --p3: #5f8191; --p4: #b09a72; --p5: #20282e; --p6: #c0482f; --p7: #f6f8f4; }
+.palette-a-bout-de-souffle { --p0: #e7b36a; --p1: #f2cf94; --p2: #fff0c4; --p3: #a27b52; --p4: #6f7f4c; --p5: #231d1c; --p6: #d8402f; --p7: #f7efe0; }
+.palette-cleo-de-5-a-7 { --p0: #5b7fa3; --p1: #86a8c4; --p2: #f6c445; --p3: #3f4f68; --p4: #c9554a; --p5: #1a1d2b; --p6: #7c2f4a; --p7: #faf3e4; }
+.palette-bataille-d-alger { --p0: #8fc1d8; --p1: #cfe3e4; --p2: #d9cdb8; --p3: #5b8aa0; --p4: #b59f84; --p5: #2a2c33; --p6: #1f8a5a; --p7: #fbf6ea; }
+.palette-le-parrain { --p0: #1a100b; --p1: #3a2013; --p2: #d98f3c; --p3: #7a4a22; --p4: #8a1c1c; --p5: #0b0605; --p6: #f08a1c; --p7: #f3dfc0; }
+.palette-chronique-des-annees-de-braise { --p0: #e0762f; --p1: #f0a050; --p2: #f7c070; --p3: #a8502a; --p4: #7d3a20; --p5: #1f0f0c; --p6: #d42a1a; --p7: #ffe6b8; }
+.palette-alien { --p0: #050b0c; --p1: #122426; --p2: #f0e6a0; --p3: #1c3a3a; --p4: #0d1c1f; --p5: #020506; --p6: #c03030; --p7: #8fd8c4; }
+.palette-tombeau-des-lucioles { --p0: #0d1b33; --p1: #1a3354; --p2: #ffe27a; --p3: #152a3c; --p4: #5fb8a0; --p5: #06101c; --p6: #c8402f; --p7: #f0ead8; }
+.palette-in-the-mood-for-love { --p0: #2a0f12; --p1: #4a1a1c; --p2: #f7b64a; --p3: #3a2a24; --p4: #d8a07a; --p5: #140708; --p6: #b3202c; --p7: #e9dcc0; }
+.palette-voyage-de-chihiro { --p0: #3a4f8c; --p1: #e89a8a; --p2: #ffe08a; --p3: #4a5a8a; --p4: #4f7fa8; --p5: #151a38; --p6: #d8342c; --p7: #fbe6e0; }
+.palette-amelie-poulain { --p0: #1f6b4a; --p1: #e8b84a; --p2: #ffd97a; --p3: #7a9a50; --p4: #2f7d4a; --p5: #16301f; --p6: #d42f27; --p7: #fbf0d0; }
+.palette-lagaan { --p0: #e8a548; --p1: #f3c878; --p2: #fff0b0; --p3: #8c5a34; --p4: #c07a3a; --p5: #2a1712; --p6: #c0322a; --p7: #dfa254; }
+.palette-cite-de-dieu { --p0: #4fa3c7; --p1: #3f7d4f; --p2: #ffd54a; --p3: #d86a3a; --p4: #3f8fa8; --p5: #1c1a24; --p6: #e0b040; --p7: #f6ead2; }
+.palette-old-boy { --p0: #1f2a26; --p1: #3f5a4c; --p2: #cfe08a; --p3: #55705a; --p4: #2a3a34; --p5: #0c100f; --p6: #b8324a; --p7: #f0e6d0; }
+.palette-labyrinthe-de-pan { --p0: #0e1c2a; --p1: #1d3a4c; --p2: #f3e8c0; --p3: #1a2f30; --p4: #5f7f7a; --p5: #08131a; --p6: #2f7d5a; --p7: #ffd98a; }
+.palette-une-separation { --p0: #b8c4c2; --p1: #dfe8e4; --p2: #e0b48a; --p3: #7d6a58; --p4: #5f5248; --p5: #22242a; --p6: #8a3b44; --p7: #f6efe2; }
+.palette-timbuktu { --p0: #6fa8bf; --p1: #f2cf9a; --p2: #fff2c8; --p3: #d9a066; --p4: #b8743f; --p5: #2a1a18; --p6: #e8b878; --p7: #f8f4ea; }
+.palette-mad-max-fury-road { --p0: #17414a; --p1: #a8502a; --p2: #f0a03c; --p3: #8a3a1c; --p4: #c8642a; --p5: #140c0a; --p6: #f58a1e; --p7: #fff3c8; }
+.palette-get-out { --p0: #0b1226; --p1: #3a4a3f; --p2: #e9edf5; --p3: #445649; --p4: #c9b79a; --p5: #4a2614; --p6: #8a5428; --p7: #f7f0e2; }
+.palette-roma { --p0: #77777a; --p1: #8d8d90; --p2: #dfe6ea; --p3: #9c9ca0; --p4: #6a6a6e; --p5: #1e1f23; --p6: #b5b0a4; --p7: #ffffff; }
+.palette-parasite { --p0: #1c262a; --p1: #5b8a8c; --p2: #ffd98a; --p3: #5f8a90; --p4: #2f4a3c; --p5: #101417; --p6: #4f8a4a; --p7: #dfeef0; }
+.palette-portrait-jeune-fille-en-feu { --p0: #7fa0b8; --p1: #f0c8a8; --p2: #fbe6c0; --p3: #3f7088; --p4: #8a7458; --p5: #1f1c24; --p6: #e2501f; --p7: #ffd98a; }
+.palette-le-prisonnier { --p0: #7cc0dc; --p1: #b8dce4; --p2: #e8c88a; --p3: #3f93b0; --p4: #4f8a58; --p5: #22304a; --p6: #f08a78; --p7: #ffffff; }
+.palette-les-soprano { --p0: #e88a5a; --p1: #f6c088; --p2: #ffd76a; --p3: #6a5a68; --p4: #3f7a4a; --p5: #221c26; --p6: #35a8c8; --p7: #f3ead8; }
+.palette-sur-ecoute { --p0: #7d9cb0; --p1: #b4c4c8; --p2: #f6dc9a; --p3: #8a5a48; --p4: #6d7d4c; --p5: #20242c; --p6: #ee7a22; --p7: #f7e7b0; }
+.palette-breaking-bad { --p0: #e8b84a; --p1: #f5dc8a; --p2: #fff6d0; --p3: #b8683a; --p4: #d09048; --p5: #2a2420; --p6: #3f9a5a; --p7: #f4efe0; }
+.palette-les-revenants { --p0: #1c2c44; --p1: #35506c; --p2: #ffe6a8; --p3: #2a3f58; --p4: #6a7c8c; --p5: #0a121e; --p6: #b04a44; --p7: #c8d8e4; }
+.palette-bureau-des-legendes { --p0: #d99a5a; --p1: #f0c48a; --p2: #ffe9b8; --p3: #7a2a34; --p4: #3c5460; --p5: #1a2430; --p6: #c0402f; --p7: #efe6d2; }
+.palette-fleabag { --p0: #2a3350; --p1: #34406a; --p2: #f7cf7a; --p3: #4a5068; --p4: #8a5a3c; --p5: #151826; --p6: #c8502f; --p7: #fbeedd; }
+.palette-dark { --p0: #0e1820; --p1: #2b434c; --p2: #f6c81e; --p3: #1d3138; --p4: #3a4a48; --p5: #070d12; --p6: #c49a10; --p7: #9fb8ba; }
+.palette-chernobyl { --p0: #0d1830; --p1: #1c2f52; --p2: #ff8a3a; --p3: #5a6478; --p4: #2c3650; --p5: #070c18; --p6: #5ab8f0; --p7: #e6f6ff; }
+.palette-cowboy-bebop { --p0: #141a3a; --p1: #c8603a; --p2: #ffd88a; --p3: #2a2a5a; --p4: #8a2f3a; --p5: #0a0c1e; --p6: #f0a030; --p7: #f4e6d0; }
+.palette-kingdom { --p0: #1c0f1e; --p1: #4a1626; --p2: #e8502f; --p3: #2c1a30; --p4: #3a2238; --p5: #0b060f; --p6: #8f6ae0; --p7: #ffe08a; }
+
+/* Les ambiances des décors : l'heure, le temps ou l'époque ; une nuance décale leur teinte de quelques degrés. */
+.nuance-0 { --nuance: -16; } .nuance-1 { --nuance: -8; } .nuance-2 { --nuance: 0; } .nuance-3 { --nuance: 8; } .nuance-4 { --nuance: 16; }
+.ambiance-nuit { --p0: oklch(0.2 0.06 calc(268 + var(--nuance))); --p1: oklch(0.29 0.08 calc(262 + var(--nuance))); --p2: oklch(0.92 0.09 calc(95 + var(--nuance))); --p3: oklch(0.35 0.07 calc(262 + var(--nuance))); --p4: oklch(0.26 0.06 calc(258 + var(--nuance))); --p5: oklch(0.13 0.035 calc(268 + var(--nuance))); --p6: oklch(0.7 0.16 calc(50 + var(--nuance))); --p7: oklch(0.93 0.03 calc(250 + var(--nuance))); }
+.ambiance-neon { --p0: oklch(0.2 0.09 calc(300 + var(--nuance))); --p1: oklch(0.34 0.15 calc(330 + var(--nuance))); --p2: oklch(0.88 0.13 calc(195 + var(--nuance))); --p3: oklch(0.36 0.12 calc(290 + var(--nuance))); --p4: oklch(0.27 0.1 calc(285 + var(--nuance))); --p5: oklch(0.14 0.05 calc(290 + var(--nuance))); --p6: oklch(0.7 0.22 calc(350 + var(--nuance))); --p7: oklch(0.93 0.04 calc(320 + var(--nuance))); }
+.ambiance-crepuscule { --p0: oklch(0.42 0.11 calc(290 + var(--nuance))); --p1: oklch(0.72 0.13 calc(35 + var(--nuance))); --p2: oklch(0.91 0.11 calc(85 + var(--nuance))); --p3: oklch(0.46 0.09 calc(310 + var(--nuance))); --p4: oklch(0.35 0.08 calc(300 + var(--nuance))); --p5: oklch(0.18 0.05 calc(295 + var(--nuance))); --p6: oklch(0.64 0.19 calc(30 + var(--nuance))); --p7: oklch(0.95 0.04 calc(70 + var(--nuance))); }
+.ambiance-jour { --p0: oklch(0.76 0.08 calc(230 + var(--nuance))); --p1: oklch(0.88 0.06 calc(210 + var(--nuance))); --p2: oklch(0.94 0.1 calc(95 + var(--nuance))); --p3: oklch(0.64 0.08 calc(200 + var(--nuance))); --p4: oklch(0.6 0.1 calc(140 + var(--nuance))); --p5: oklch(0.27 0.05 calc(250 + var(--nuance))); --p6: oklch(0.62 0.2 calc(30 + var(--nuance))); --p7: oklch(0.98 0.015 calc(90 + var(--nuance))); }
+.ambiance-desert { --p0: oklch(0.8 0.09 calc(75 + var(--nuance))); --p1: oklch(0.88 0.09 calc(85 + var(--nuance))); --p2: oklch(0.96 0.07 calc(95 + var(--nuance))); --p3: oklch(0.6 0.13 calc(40 + var(--nuance))); --p4: oklch(0.7 0.12 calc(60 + var(--nuance))); --p5: oklch(0.24 0.05 calc(35 + var(--nuance))); --p6: oklch(0.55 0.17 calc(28 + var(--nuance))); --p7: oklch(0.96 0.04 calc(85 + var(--nuance))); }
+.ambiance-glace { --p0: oklch(0.7 0.06 calc(235 + var(--nuance))); --p1: oklch(0.86 0.04 calc(225 + var(--nuance))); --p2: oklch(0.97 0.04 calc(100 + var(--nuance))); --p3: oklch(0.58 0.07 calc(240 + var(--nuance))); --p4: oklch(0.48 0.07 calc(235 + var(--nuance))); --p5: oklch(0.24 0.05 calc(250 + var(--nuance))); --p6: oklch(0.62 0.18 calc(25 + var(--nuance))); --p7: oklch(0.98 0.01 calc(220 + var(--nuance))); }
+.ambiance-foret { --p0: oklch(0.26 0.05 calc(165 + var(--nuance))); --p1: oklch(0.38 0.06 calc(160 + var(--nuance))); --p2: oklch(0.92 0.1 calc(105 + var(--nuance))); --p3: oklch(0.33 0.06 calc(165 + var(--nuance))); --p4: oklch(0.25 0.05 calc(160 + var(--nuance))); --p5: oklch(0.13 0.03 calc(170 + var(--nuance))); --p6: oklch(0.68 0.15 calc(55 + var(--nuance))); --p7: oklch(0.9 0.04 calc(130 + var(--nuance))); }
+.ambiance-sang { --p0: oklch(0.19 0.06 calc(15 + var(--nuance))); --p1: oklch(0.34 0.13 calc(22 + var(--nuance))); --p2: oklch(0.82 0.13 calc(55 + var(--nuance))); --p3: oklch(0.28 0.08 calc(15 + var(--nuance))); --p4: oklch(0.22 0.06 calc(18 + var(--nuance))); --p5: oklch(0.1 0.03 calc(15 + var(--nuance))); --p6: oklch(0.55 0.2 calc(27 + var(--nuance))); --p7: oklch(0.93 0.04 calc(60 + var(--nuance))); }
+.ambiance-sepia { --p0: oklch(0.6 0.05 calc(70 + var(--nuance))); --p1: oklch(0.74 0.05 calc(78 + var(--nuance))); --p2: oklch(0.93 0.05 calc(90 + var(--nuance))); --p3: oklch(0.5 0.045 calc(65 + var(--nuance))); --p4: oklch(0.4 0.04 calc(60 + var(--nuance))); --p5: oklch(0.2 0.02 calc(55 + var(--nuance))); --p6: oklch(0.42 0.08 calc(45 + var(--nuance))); --p7: oklch(0.95 0.03 calc(85 + var(--nuance))); }
+.ambiance-gris { --p0: oklch(0.5 0.008 calc(80 + var(--nuance))); --p1: oklch(0.66 0.008 calc(80 + var(--nuance))); --p2: oklch(0.95 0.01 calc(90 + var(--nuance))); --p3: oklch(0.42 0.008 calc(80 + var(--nuance))); --p4: oklch(0.33 0.008 calc(80 + var(--nuance))); --p5: oklch(0.16 0.006 calc(80 + var(--nuance))); --p6: oklch(0.56 0.01 calc(80 + var(--nuance))); --p7: oklch(0.97 0.005 calc(90 + var(--nuance))); }
+.ambiance-acier { --p0: oklch(0.36 0.03 calc(235 + var(--nuance))); --p1: oklch(0.52 0.035 calc(230 + var(--nuance))); --p2: oklch(0.92 0.07 calc(90 + var(--nuance))); --p3: oklch(0.42 0.035 calc(235 + var(--nuance))); --p4: oklch(0.31 0.03 calc(240 + var(--nuance))); --p5: oklch(0.16 0.02 calc(245 + var(--nuance))); --p6: oklch(0.62 0.17 calc(35 + var(--nuance))); --p7: oklch(0.93 0.012 calc(230 + var(--nuance))); }
+.ambiance-pastel { --p0: oklch(0.84 0.07 calc(15 + 3 * var(--nuance))); --p1: oklch(0.91 0.05 calc(60 + 3 * var(--nuance))); --p2: oklch(0.97 0.06 calc(95 + 3 * var(--nuance))); --p3: oklch(0.72 0.08 calc(300 + 3 * var(--nuance))); --p4: oklch(0.76 0.07 calc(170 + 3 * var(--nuance))); --p5: oklch(0.36 0.07 calc(300 + 3 * var(--nuance))); --p6: oklch(0.68 0.16 calc(15 + 3 * var(--nuance))); --p7: oklch(0.98 0.015 calc(80 + 3 * var(--nuance))); }
+.ambiance-or { --p0: oklch(0.72 0.11 calc(70 + var(--nuance))); --p1: oklch(0.84 0.1 calc(82 + var(--nuance))); --p2: oklch(0.96 0.07 calc(95 + var(--nuance))); --p3: oklch(0.52 0.09 calc(55 + var(--nuance))); --p4: oklch(0.43 0.08 calc(50 + var(--nuance))); --p5: oklch(0.21 0.04 calc(45 + var(--nuance))); --p6: oklch(0.55 0.17 calc(28 + var(--nuance))); --p7: oklch(0.96 0.04 calc(88 + var(--nuance))); }

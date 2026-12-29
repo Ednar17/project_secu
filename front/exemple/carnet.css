@@ -1,0 +1,52 @@
+/* La feuille de la démonstration « carnet ». */
+@layer nervure.jetons, nervure.mouvements, nervure.demonstration;
+
+@layer nervure.demonstration {
+  .carnet > section { padding-block: var(--espace-6); }
+  .carnet h2 { margin-block-end: var(--espace-5); }
+  .carnet .choix { max-inline-size: 32rem; margin-block-start: var(--espace-5); }
+  #compte { color: var(--couleur-discret); }
+
+  .carnet-lieux { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: var(--espace-5); margin: 0; padding: 0; list-style: none; }
+  button.carnet-lieu {
+    display: block;
+    inline-size: 100%;
+    padding: 0 0 var(--espace-4);
+    border: 0;
+    border-radius: var(--rayon-moyen);
+    overflow: clip;
+    background: var(--couleur-surface-haute);
+    text-align: start;
+  }
+  /* La carte et la fiche commencent pareil : même image, même proportion, même marge du titre. */
+  .carnet-lieu .paysage, .carnet-fiche .paysage { border-radius: 0; }
+  .carnet-lieu-nom { display: block; padding: var(--espace-3) var(--espace-4) 0; font: var(--graisse-titre) 1.25rem / 1.2 var(--police-titre); }
+  .carnet-lieu-genre { display: block; padding: var(--espace-1) var(--espace-4) 0; color: var(--couleur-discret); }
+
+  .carnet-fiche { padding: 0; }
+  .carnet-fiche-texte { padding: var(--espace-4) var(--espace-5) var(--espace-5); }
+  .carnet-fiche h2 { margin: 0; }
+
+  .carnet .pile { --pile-haut: 6rem; max-inline-size: 44rem; }
+  .carnet-moment { padding: var(--espace-6) var(--espace-5); border: 1px solid var(--couleur-trait); border-radius: var(--rayon-grand); background: var(--couleur-surface-haute); }
+  .carnet-moment h3 { color: var(--couleur-accent); font-size: var(--texte-titre-1); }
+  .carnet-moment p { margin: var(--espace-3) 0 0; font-size: var(--texte-lecture); }
+
+  .carnet-lumiere .paysage { border-radius: var(--rayon-moyen); }
+  .carnet-lumiere p { margin: var(--espace-2) 0 0; font-weight: 600; text-align: center; }
+
+  .paysage-phare { --teinte: oklch(0.62 0.11 210); }
+  .paysage-oasis { --teinte: oklch(0.62 0.11 95); }
+  .paysage-cretes { --teinte: oklch(0.62 0.09 280); }
+  .paysage-aube { --teinte: oklch(0.62 0.1 350); }
+  .paysage-matin { --teinte: oklch(0.62 0.1 200); }
+  .paysage-midi { --teinte: oklch(0.62 0.12 245); }
+  .paysage-dore { --teinte: oklch(0.62 0.12 80); }
+  .paysage-couchant { --teinte: oklch(0.62 0.14 35); }
+  .paysage-nuit { --teinte: oklch(0.62 0.09 285); }
+
+  @media (width < 48rem) {
+    .carnet .pile { --pile-haut: var(--espace-4); }
+    .carnet .choix { font-size: 0.9375rem; }
+  }
+}

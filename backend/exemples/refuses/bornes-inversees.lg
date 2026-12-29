@@ -1,0 +1,9 @@
+// attendu: T010 ligne 5
+// Le minimum depasse le maximum.
+table Journal {
+  id: Id
+  ligne: Text<200..1>
+  access read when never
+  access write when never
+  access delete when never
+}

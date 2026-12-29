@@ -1,0 +1,26 @@
+// attendu: S007 ligne 13
+// Cet exists ne dit pas de QUELLE note il parle : un seul partage ouvrirait toutes les notes.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  access read when author == me or exists Share(with == me)
+  access write when author == me
+  access delete when author == me
+}
+
+table Share {
+  id: Id
+  note: Ref<Note>
+  owner: Ref<User>
+  with: Ref<User>
+  access read when with == me or owner == me
+  access write when owner == me
+  access delete when owner == me
+}

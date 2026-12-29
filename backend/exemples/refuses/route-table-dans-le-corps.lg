@@ -1,0 +1,11 @@
+// attendu: X001 ligne 10
+// Une table n'est pas une valeur dans un calcul : pour lire ses lignes, le corps entier est `return Note.all()`.
+table Note {
+  id: Id
+  access read when never
+  access write when never
+  access delete when never
+}
+route GET /notes -> Int {
+  return Note
+}

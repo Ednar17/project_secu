@@ -1,0 +1,58 @@
+/* Les vignettes du défilement, dans la démonstration. */
+@layer nervure.jetons, nervure.mouvements, nervure.demonstration;
+
+@layer nervure.demonstration {
+  .mini-page {
+    position: relative;
+    height: 16rem;
+    overflow-y: auto;
+    border: 1px solid var(--couleur-trait);
+    border-radius: var(--rayon-petit);
+    background: var(--couleur-fond);
+  }
+  .mini-page > p, .mini-page > .cadre, .mini-page > .texte { margin: var(--espace-5) var(--espace-4); }
+  .consigne { color: var(--couleur-discret); }
+  .bloc {
+    margin: 0;
+    padding: var(--espace-4);
+    border: 1px solid var(--couleur-trait);
+    border-radius: var(--rayon-moyen);
+    background: var(--couleur-fond);
+    text-align: start;
+  }
+  .entete-qui-se-reduit { padding-inline: var(--espace-4); }
+  .entete-titre { font-size: 1.5rem; }
+
+  .colonne { display: grid; gap: var(--espace-3); }
+  .cote-a-cote { display: flex; flex-wrap: wrap; gap: var(--espace-3); }
+  .plein { border-color: var(--couleur-accent); background: var(--couleur-accent); color: var(--couleur-sur-accent); font-weight: 600; }
+  .reglage-haut { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .message-a-pousser { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); }
+  .actions { display: flex; align-items: center; gap: var(--espace-2); padding-inline: var(--espace-3); }
+
+  /* La bille s'arrête avant le bout du rail : la souple dépasse sa place, et ne doit pas élargir la page. `cqi` : la largeur de la scène. */
+  .piste { display: grid; gap: var(--espace-1); margin-block-end: var(--espace-4); }
+  .rail-de-bille { border-block-end: 2px solid var(--couleur-trait); }
+  .bille { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--couleur-accent); }
+  .arrivee .bille { translate: calc(90cqi - 1.75rem) 0; }
+  .bille-souple { transition: translate var(--duree-ressort-souple) var(--courbe-ressort-souple); }
+  .bille-vif { transition: translate var(--duree-ressort-vif) var(--courbe-ressort-vif); }
+  .bille-ferme { transition: translate var(--duree-ressort-ferme) var(--courbe-ressort-ferme); }
+
+  .tuile { height: 7rem; margin: var(--espace-4); border-radius: var(--rayon-moyen); background: linear-gradient(120deg, oklch(0.45 0.09 210), oklch(0.72 0.1 95)); }
+  .tuile-1 { background: linear-gradient(120deg, oklch(0.4 0.08 165), oklch(0.7 0.1 190)); }
+  .tuile-2 { background: linear-gradient(120deg, oklch(0.35 0.08 270), oklch(0.65 0.11 230)); }
+  .tuile-3 { background: linear-gradient(120deg, oklch(0.5 0.12 40), oklch(0.78 0.1 80)); }
+  .tuile-4 { background: linear-gradient(120deg, oklch(0.38 0.07 240), oklch(0.68 0.09 160)); }
+
+  /* Une image sans fichier : une lune et deux collines. */
+  .cadre-paysage { height: 9rem; }
+  .paysage-peint {
+    height: 100%;
+    background:
+      radial-gradient(circle at 72% 30%, oklch(0.93 0.06 95) 0 9%, transparent 9.5%),
+      radial-gradient(ellipse 60% 55% at 22% 105%, oklch(0.42 0.08 165) 0 99%, transparent 100%),
+      radial-gradient(ellipse 80% 60% at 85% 115%, oklch(0.33 0.07 175) 0 99%, transparent 100%),
+      linear-gradient(oklch(0.3 0.06 250), oklch(0.62 0.09 210));
+  }
+}

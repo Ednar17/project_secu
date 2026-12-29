@@ -1,0 +1,3 @@
+// attendu: OK
+// Banc d'essai : 64 s'ecrit C0 00 en LEB128 signe ; l'octet 40 seul vaudrait -64 (conception, 3 (a)).
+route GET /borne (n: Int<64..1000>) -> Int { return n }

@@ -1,0 +1,5 @@
+// attendu: T008 ligne 4
+// Le calcul rend un Int, le resultat est declare Bool.
+route GET /pair (n: Int<0..1000>) -> Bool {
+  return n
+}

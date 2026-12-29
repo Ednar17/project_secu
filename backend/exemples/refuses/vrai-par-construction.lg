@@ -1,0 +1,16 @@
+// attendu: T015 ligne 13
+// Vraie par construction : la reference author designe toujours la ligne dont elle porte la cle.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  access read when author == me or author.id == author
+  access write when author == me
+  access delete when author == me
+}

@@ -1,0 +1,5 @@
+// attendu: X001 ligne 3
+// Un parametre de route est un Int, un Bool ou un Text dans cette etape : pas encore d'Email.
+route GET /longueur (e: Email) -> Int {
+  return 1
+}

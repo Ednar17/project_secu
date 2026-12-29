@@ -1,0 +1,14 @@
+{
+  "name": "nervure",
+  "version": "2.3.0",
+  "license": "MIT",
+  "description": "Nervure : un petit noyau de front sans dépendance : signaux et gabarits sûrs, essayé sur une copie figée d'un vrai site.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node ../.github/essais.mjs essais",
+    "essais": "node ../.github/essais.mjs essais"
+  }
+}

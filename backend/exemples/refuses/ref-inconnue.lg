@@ -1,0 +1,9 @@
+// attendu: T005 ligne 5
+// Une reference vers une table qui n'existe pas.
+table Journal {
+  id: Id
+  auteur: Ref<Personne>
+  access read when never
+  access write when never
+  access delete when never
+}

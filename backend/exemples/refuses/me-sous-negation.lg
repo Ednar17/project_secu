@@ -1,0 +1,16 @@
+// attendu: S005 ligne 13
+// Sans utilisateur connecte, cette negation ouvrirait l'acces aux anonymes.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Journal {
+  id: Id
+  banni: Ref<User>
+  access read when not (banni == me)
+  access write when never
+  access delete when never
+}

@@ -1,0 +1,81 @@
+# Intégration continue : les vérifications jouées à chaque poussée et demande de fusion.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Front et site (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Essais du front
+        working-directory: front
+        run: node ../.github/essais.mjs essais
+      - name: Essais du site et de sa copie du front
+        working-directory: site
+        run: node ../.github/essais.mjs tests front-maison/essais
+      - name: La copie du front dans le site est la version figée
+        run: diff -r front/version-figee site/front-maison
+
+  # Windows : les scripts du backend sont en PowerShell 5.1, et ce sont ceux que l'on lance chez soi.
+  # Ni base ni moteur WebAssembly ici : le README du backend dit comment jouer ces suites-là.
+  backend:
+    name: Backend (Java 25)
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Construire
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File backend\construire.ps1
+      - name: Tester
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File backend\tester.ps1
+
+  workflows:
+    name: Relire les workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # actionlint, construit depuis le commit de sa version : aucun binaire téléchargé.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: rhysd/actionlint
+          ref: 914e7df21a07ef503a81201c76d2b11c789d3fca # v1.7.12
+          path: outil-actionlint
+          persist-credentials: false
+      - name: Construire actionlint
+        working-directory: outil-actionlint
+        run: go build -o "$RUNNER_TEMP/actionlint" ./cmd/actionlint
+      - name: Lancer actionlint
+        run: '"$RUNNER_TEMP/actionlint" -color'

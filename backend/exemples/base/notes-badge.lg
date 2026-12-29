@@ -1,0 +1,81 @@
+// attendu: OK
+// Les tables et les routes de exemples\base\notes-ecriture.lg, sauf que
+// chaque suppression a sa cle dans le chemin (`/notes/:id`), et le bloc `badge` de la page
+// d'exemple. Joue par hote\base\EssaisComptes.java sur la base jetable
+// (hote\base\base.ps1) : l'hote cree les comptes par sa commande locale, fait les empreintes (PBKDF2), les
+// lit par le role du badge, et connecte A et B.
+// Types qui valident : aucune donnee texte sans taille maximale.
+type Title = Text<1..200>
+type Body = Text<0..20_000>
+type Password = Text<15..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  // Chacun ne lit et ne modifie que sa propre ligne. Aucun compte ne se supprime ici.
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+// Qui se connecte, et combien de temps : la table des comptes, l'identifiant, le mot de passe, la duree
+// d'une session, l'inactivite qui la ferme, et le nombre d'essais de connexion par adresse.
+badge {
+  table: User
+  login: email
+  secret: password
+  session: 12 h
+  idle: 15 min
+  attempts: 5 per minute
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  title: Title
+  body: Body
+  public: Bool
+
+  // La regle est ecrite une fois, ici. Elle s'applique a toute requete.
+  access read when public or author == me
+  access write when author == me
+  access delete when author == me
+}
+
+// Un partage : le proprietaire d'une note la montre a un autre utilisateur.
+table Share {
+  id: Id
+  note: Ref<Note>
+  owner: Ref<User>
+  with: Ref<User>
+
+  access read when with == me or owner == me
+  access write when owner == me and note.author == me
+  access delete when owner == me
+}
+
+extend Note {
+  access read when exists Share(note == this, with == me)
+}
+
+route POST /notes connected (title: Title, body: Body, public: Bool) -> Ref<Note> {
+  return Note.create { author: me, title: title, body: body, public: public }
+}
+
+route DELETE /notes/:id connected (id: Ref<Note>) -> Ref<Note> {
+  return Note.delete(id)
+}
+
+route POST /shares connected (note: Ref<Note>, with: Ref<User>) -> Ref<Share> {
+  return Share.create { note: note, owner: me, with: with }
+}
+
+route DELETE /shares/:id connected (id: Ref<Share>) -> Ref<Share> {
+  return Share.delete(id)
+}
+
+route GET /notes connected -> List<Note> {
+  return Note.all()
+}

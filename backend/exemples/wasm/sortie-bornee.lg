@@ -1,0 +1,3 @@
+// attendu: OK
+// Banc d'essai : un resultat borne est controle avant de sortir.
+route GET /dix (n: Int<0..10>) -> Int<0..10> { return n + 1 }

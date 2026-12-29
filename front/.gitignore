@@ -1,0 +1,14 @@
+# Versions livrées (commentaires retirés, compressées) : fabriquées par outils/livrer.js, jamais suivies.
+livraison/
+# Dossiers de travail des essais, créés puis effacés par eux.
+essais/.travail-*/
+node_modules/
+# Réglages et secrets : jamais suivis.
+.env
+.env.*
+!.env.exemple
+# Journaux et fichiers temporaires.
+journaux/
+*.log
+*.tmp
+.travail-*/

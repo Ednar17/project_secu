@@ -1,0 +1,409 @@
+/* Les éléments : les pièces d'une page, sans dépendance. Panneau, bulle, fenêtre, bouton, carte, champ, interrupteur, attente, vide.
+
+   L'image : une quincaillerie. Chaque pièce fait une chose, porte son nom, et se monte seule. Toutes sont taillées dans les jetons :
+   changer jetons.css les change toutes.
+
+   Partout la même règle : l'élément HTML d'abord. Un <details>, un <dialog>, une case à cocher savent déjà parler au clavier et au
+   lecteur d'écran ; la feuille ne fait que les habiller. */
+@layer nervure.jetons, nervure.mouvements, nervure.demonstration;
+
+@layer nervure.mouvements {
+  /* ------------------------------------------------------------------------------------------------------- le socle
+     « :where » ne pèse rien : la moindre règle d'un site passe devant. */
+
+  /* Un morceau de page qui change de thème ou de personnalité reprend son encre et sa police : sans cela il garderait celles, déjà
+     calculées, de ce qui l'entoure. */
+  :where([data-theme], [data-personnalite]) {
+    color: var(--couleur-encre);
+    font-family: var(--police-texte);
+    accent-color: var(--couleur-accent);
+  }
+
+  /* Des lignes de même longueur dans un titre, pas de mot seul au bout d'un paragraphe. Sans cela (Firefox pour « pretty »), le
+     texte se coupe comme d'habitude. */
+  :where(h1, h2, h3, h4) {
+    font-family: var(--police-titre);
+    font-weight: var(--graisse-titre);
+    line-height: var(--interligne-titre);
+    text-wrap: balance;
+  }
+  :where(p, li, dd, figcaption) { text-wrap: pretty; }
+
+  /* Une pièce qui dit « display: flex » oublierait l'attribut `hidden` : ce qu'il cache reste caché. */
+  [hidden]:not([hidden='until-found']) { display: none; }
+
+  /* Un lien dans une phrase se touche aussi du doigt : sa marge le porte à 44 points sans écarter les lignes. */
+  .lien { padding-block: calc((var(--cible) - 1em) / 2); }
+
+  /* Le focus : un trait plein, décollé de l'élément, de la couleur de l'encre s'il faut plus de contraste. */
+  :where(:focus-visible) {
+    outline: 2px solid var(--couleur-accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-contrast: more) {
+    :where(:focus-visible) { outline-color: var(--couleur-encre); }
+  }
+
+  /* ------------------------------------------------------------------------------------------------------ le bouton
+     .bouton, et une variante : .bouton-plein (l'action principale, une par écran), .bouton-discret (sans bord). */
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espace-2);
+    min-block-size: var(--cible);
+    min-inline-size: var(--cible);
+    padding: var(--espace-2) var(--espace-4);
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-petit);
+    background-color: var(--couleur-surface-haute);
+    color: var(--couleur-encre);
+    font: 600 1em / 1.2 var(--police-interface);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duree-couleur), border-color var(--duree-couleur), color var(--duree-couleur);
+  }
+  .bouton-plein {
+    /* Le bord ne se voit pas, sauf en « contrastes forcés » (Windows), où les fonds disparaissent et où il reste seul. */
+    border-color: transparent;
+    background-color: var(--couleur-accent);
+    color: var(--couleur-sur-accent);
+  }
+  .bouton-discret {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--couleur-accent);
+  }
+  /* « hover » seulement là où l'on peut survoler : sur un téléphone, il resterait collé après le toucher. */
+  @media (hover: hover) {
+    .bouton:hover { background-color: var(--couleur-survol); }
+    .bouton-plein:hover { background-color: var(--couleur-accent-survol); }
+  }
+  .bouton:active { background-color: var(--couleur-accent-doux); }
+  .bouton-plein:active { background-color: var(--couleur-accent-survol); }
+  /* Un bouton éteint se reconnaît aussi à son bord en pointillé, pas seulement à sa pâleur. */
+  .bouton:disabled, .bouton[aria-disabled='true'] {
+    border: 1px dashed var(--couleur-bord);
+    background-color: transparent;
+    color: var(--couleur-discret);
+    cursor: not-allowed;
+  }
+
+  /* ------------------------------------------------------------------------------------------------------- la carte
+     .carte ; avec .carte-lien, toute la carte se clique, mais il n'y a qu'un lien, celui du titre : le lecteur d'écran ne lit pas la
+     carte entière comme un seul long lien. */
+  .carte {
+    position: relative;
+    padding: var(--espace-5);
+    /* Un bord invisible : la surface suffit à la détacher. Il ne se voit qu'en « contrastes forcés », où les fonds disparaissent. */
+    border: 1px solid transparent;
+    border-radius: var(--rayon-moyen);
+    background-color: var(--couleur-surface-haute);
+    color: var(--couleur-encre);
+  }
+  .carte > :first-child { margin-block-start: 0; }
+  .carte > :last-child { margin-block-end: 0; }
+  .carte-lien { transition: border-color var(--duree-couleur); }
+  .carte-lien a { color: inherit; text-decoration-color: var(--couleur-accent); text-underline-offset: 0.2em; }
+  /* Une vitre posée sur toute la carte, et qui fait partie du lien. */
+  .carte-lien a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .carte-lien a:focus-visible { outline: none; }
+  .carte-lien:has(a:focus-visible) { outline: 2px solid var(--couleur-accent); outline-offset: 2px; }
+  @media (hover: hover) {
+    .carte-lien:hover { border-color: var(--couleur-accent); }
+  }
+
+  /* ------------------------------------------------------------------------------------------------------- le champ
+     .champ > label + input (ou select, textarea) + .champ-aide + .champ-erreur. Le message d'erreur est vide tant que tout va bien :
+     vide, il ne prend pas de place et ne se lit pas. */
+  .champ { display: grid; gap: var(--espace-1); }
+  .champ > label { font-weight: 600; }
+  .champ > :is(input, select, textarea) {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--cible);
+    padding: var(--espace-2) var(--espace-3);
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-petit);
+    background-color: var(--couleur-surface);
+    color: var(--couleur-encre);
+    /* Jamais sous 16 points : en dessous, un iPhone zoome tout seul sur le champ. */
+    font: var(--texte-corps) / 1.3 var(--police-interface);
+    transition: border-color var(--duree-couleur);
+  }
+  .champ > :is(input, textarea)::placeholder { color: var(--couleur-discret); opacity: 1; }
+  .champ-aide { margin: 0; color: var(--couleur-discret); font-size: var(--texte-note); }
+  .champ-erreur { margin: 0; color: var(--couleur-danger); font-size: var(--texte-note); font-weight: 600; }
+  .champ-erreur:empty { display: none; }
+  /* Un bord plus épais, et le texte dessous : la couleur n'est jamais seule à le dire. */
+  .champ > [aria-invalid='true'] { border-color: var(--couleur-danger); box-shadow: inset 0 0 0 1px var(--couleur-danger); }
+
+  /* ------------------------------------------------------------------------------------------------- l'interrupteur
+     <label class="reglage">Texte <input type="checkbox" role="switch" class="interrupteur"></label>
+     C'est une case à cocher : la touche Espace, le formulaire et le lecteur d'écran marchent déjà. Toute la ligne se touche. */
+  .reglage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-4);
+    min-block-size: var(--cible);
+    cursor: pointer;
+  }
+  .interrupteur {
+    appearance: none;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 3.25rem;
+    block-size: 1.875rem;
+    margin: 0;
+    padding: 0.1875rem;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-plein);
+    background-color: var(--couleur-surface);
+    cursor: inherit;
+    transition: background-color var(--duree-couleur), border-color var(--duree-couleur);
+  }
+  .interrupteur::before {
+    content: '';
+    display: block;
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    border-radius: 50%;
+    background-color: var(--couleur-bord);
+    transition: translate var(--allure-choisie, var(--duree-sortie) var(--courbe-trajet)), scale var(--duree-toucher) var(--courbe-entree),
+      background-color var(--duree-couleur);
+  }
+  .interrupteur:checked { border-color: var(--couleur-accent); background-color: var(--couleur-accent); }
+  .interrupteur:checked::before { translate: 1.375rem 0; background-color: var(--couleur-sur-accent); }
+  .interrupteur:checked:dir(rtl)::before { translate: -1.375rem 0; }
+  .interrupteur:active::before { scale: calc(1 - 0.12 * var(--mouvement)); }
+  /* « Contrastes forcés » efface les fonds : on dessine avec les couleurs que la personne a choisies. */
+  @media (forced-colors: active) {
+    .interrupteur { forced-color-adjust: none; border-color: ButtonText; background-color: ButtonFace; }
+    .interrupteur::before { background-color: ButtonText; }
+    .interrupteur:checked { border-color: Highlight; background-color: Highlight; }
+    .interrupteur:checked::before { background-color: HighlightText; }
+  }
+
+  /* ------------------------------------------------------------------------------------------------------- le choix
+     .choix, role="radiogroup" > label > input type="radio" + texte. Trois à cinq réponses courtes. Sans script, la réponse choisie se colore ;
+     choix.js y glisse une pastille. Les cases ont toutes la même largeur. */
+  .choix {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-radius: var(--rayon-plein);
+    background-color: var(--couleur-surface);
+    box-shadow: inset 0 0 0 1px var(--couleur-bord);
+  }
+  .choix > label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: var(--cible);
+    padding-inline: var(--espace-1);
+    border-radius: inherit;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: color var(--duree-couleur);
+  }
+  /* Le rond du navigateur est transparent mais toujours là, sur toute la case : le doigt et le lecteur d'écran le trouvent. */
+  .choix input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .choix > label:has(:checked) { background-color: var(--couleur-accent); color: var(--couleur-sur-accent); }
+  .choix > label:has(:focus-visible) { outline: 2px solid var(--couleur-accent); outline-offset: 2px; }
+  .choix-pastille {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: calc(100% / var(--choix-nombre, 1));
+    border-radius: inherit;
+    background-color: var(--couleur-accent);
+  }
+  .choix > .choix-pastille:not([hidden]) ~ label:has(:checked) { background-color: transparent; }
+  /* « Contrastes forcés » efface les fonds : la réponse choisie prend les couleurs de sélection de la personne. */
+  @media (forced-colors: active) {
+    .choix > .choix-pastille ~ label:has(:checked), .choix > label:has(:checked) { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+  }
+
+  /* ----------------------------------------------------------------------------------------------------- le panneau
+     <details class="panneau"><summary>Titre</summary><div class="panneau-contenu">…</div></details>
+     L'image : un tiroir qui connaît sa profondeur. Une hauteur « auto » ne s'anime que dans Chrome ; une rangée de grille, elle, sait
+     aller partout de 0fr (fermée) à 1fr (la hauteur du contenu). C'est le seul mouvement d'ici qui refait la mise en page à chaque
+     image, exprès : ce qui est dessous doit bien descendre.
+     Firefox et Safari 18.4 et plus ouvrent en douceur ; Firefox ferme d'un coup, parce qu'il n'anime pas « content-visibility ». Plus
+     ancien : <details> s'ouvre d'un coup. */
+  .panneau > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-2);
+    min-block-size: var(--cible);
+    border-radius: var(--rayon-petit);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .panneau > summary::-webkit-details-marker { display: none; }
+  .panneau > summary::before {
+    content: '';
+    flex: none;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    margin-inline: 0.25em;
+    border: solid var(--couleur-accent);
+    border-width: 0 2px 2px 0;
+    rotate: -45deg;
+    transition: rotate var(--duree-entree) var(--courbe-trajet);
+  }
+  .panneau[open] > summary::before { rotate: 45deg; }
+  .panneau::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: calc(1 - var(--mouvement));
+    transition: grid-template-rows var(--duree-sortie) var(--courbe-trajet), opacity var(--duree-sortie) var(--courbe-sortie),
+      content-visibility var(--duree-sortie) allow-discrete;
+  }
+  .panneau[open]::details-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition-duration: var(--duree-entree);
+    transition-timing-function: var(--courbe-entree);
+  }
+  /* Le contenu accepte d'être plus petit que lui-même, et ce qui dépasse est coupé. */
+  .panneau > .panneau-contenu { min-block-size: 0; margin-block: 0; overflow: hidden; }
+
+  /* ------------------------------------------------------------------------------------------------------- la bulle
+     <button popovertarget="b">?</button> <div id="b" popover class="bulle">…</div>
+     L'image : un ballon attaché au bouton. Le navigateur ouvre, ferme (Échap, un clic ailleurs), pose au-dessus de tout, et attache au
+     bouton qui a servi à ouvrir. S'il n'y a pas la place dessous, le ballon passe dessus.
+     Sans placement par ancre (Firefox avant 147, Safari avant 26) : la bulle est au milieu de l'écran, lisible. Sans « popover » (avant
+     avril 2024) : elle est dans la page, toujours visible ; l'état caché est donc écrit derrière @supports.
+     L'entrée est animée partout. La sortie ne l'est que dans Chrome et Edge : Firefox n'anime pas « display », et Safari 27 a cessé de le
+     faire pour les bulles et les fenêtres (bug WebKit 311648). Là, elle s'en va d'un coup, ce qui ne gêne pas : on a déjà fini de lire. */
+  .bulle {
+    box-sizing: border-box;
+    max-inline-size: min(20rem, 100vw - 2 * var(--espace-4));
+    padding: var(--espace-3) var(--espace-4);
+    border: 1px solid var(--couleur-trait);
+    border-radius: var(--rayon-moyen);
+    background-color: var(--couleur-surface-haute);
+    color: var(--couleur-encre);
+    font-size: var(--texte-note);
+    box-shadow: var(--ombre-flottante);
+  }
+  @supports selector(:popover-open) {
+    .bulle {
+      opacity: calc(1 - var(--mouvement));
+      translate: 0 calc(-1 * var(--pas-court));
+      transition: opacity var(--duree-sortie) var(--courbe-sortie), translate var(--duree-sortie) var(--courbe-sortie),
+        display var(--duree-sortie) allow-discrete, overlay var(--duree-sortie) allow-discrete;
+    }
+    .bulle:popover-open {
+      opacity: 1;
+      translate: 0 0;
+      transition-duration: var(--duree-entree);
+      transition-timing-function: var(--courbe-entree);
+    }
+    @starting-style {
+      .bulle:popover-open { opacity: calc(1 - var(--mouvement)); translate: 0 calc(-1 * var(--pas-court)); }
+    }
+  }
+  @supports (position-area: block-end) {
+    .bulle {
+      inset: auto;
+      margin: var(--espace-2) 0;
+      position-area: block-end;
+      position-try-fallbacks: flip-block;
+    }
+  }
+
+  /* ----------------------------------------------------------------------------------------------------- la fenêtre
+     <dialog class="fenetre">, ouverte et fermée par fenetre.js. L'image : un guichet. On règle l'affaire avant de repartir ; le reste
+     de la page attend derrière une vitre sombre.
+     Trois états : fermée ; ouverte ; « data-part », encore ouverte mais en train de sortir. Le troisième sert à Firefox et à
+     Safari 27, qui feraient disparaître la fenêtre d'un coup : fenetre.js le pose, attend la fin, puis ferme pour de bon. */
+  .fenetre {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: min(32rem, 100% - 2 * var(--espace-4));
+    max-block-size: min(40rem, 100% - 2 * var(--espace-4));
+    margin: auto;
+    padding: var(--espace-5);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--couleur-trait);
+    border-radius: var(--rayon-grand);
+    background-color: var(--couleur-surface-haute);
+    color: var(--couleur-encre);
+    box-shadow: var(--ombre-flottante);
+  }
+  .fenetre, .fenetre[data-part] {
+    opacity: calc(1 - var(--mouvement));
+    translate: 0 var(--pas-court);
+    transition: opacity var(--duree-sortie) var(--courbe-sortie), translate var(--duree-sortie) var(--courbe-sortie),
+      display var(--duree-sortie) allow-discrete, overlay var(--duree-sortie) allow-discrete;
+  }
+  .fenetre:not([open]) { pointer-events: none; }
+  .fenetre[open]:not([data-part]) {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: var(--duree-entree);
+    transition-timing-function: var(--courbe-entree);
+  }
+  .fenetre::backdrop {
+    background-color: var(--couleur-voile);
+    opacity: calc(1 - var(--mouvement));
+    transition: opacity var(--duree-sortie), display var(--duree-sortie) allow-discrete, overlay var(--duree-sortie) allow-discrete;
+  }
+  .fenetre[open]:not([data-part])::backdrop { opacity: 1; transition-duration: var(--duree-entree); }
+  @starting-style {
+    .fenetre[open]:not([data-part]) { opacity: calc(1 - var(--mouvement)); translate: 0 var(--pas-long); }
+    .fenetre[open]:not([data-part])::backdrop { opacity: calc(1 - var(--mouvement)); }
+  }
+  /* Dépliée d'une carte (deployer.js) : c'est ce module qui la montre entrer et sortir ; seule la vitre garde son fondu. */
+  .fenetre[data-deployee], .fenetre[data-deployee][data-part] { opacity: 1; translate: 0 0; transition: none; }
+  /* La carte est dans les mains du lecteur : sa place reste, vide. */
+  [data-depliee] { visibility: hidden; }
+  .fenetre > :first-child { margin-block-start: 0; }
+  .fenetre-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--espace-3); margin-block-start: var(--espace-5); }
+
+  /* ------------------------------------------------------------------------------------------------------- l'attente
+     <div class="squelette" aria-hidden="true"> et dedans des .squelette-ligne, .squelette-titre, .squelette-image. À côté, une phrase
+     dans une zone role="status" : un squelette ne se lit pas.
+     La place est prise tout de suite, le dessin ne vient qu'après --delai-attente : si la réponse arrive avant, personne n'a rien vu
+     clignoter. Il respire trois fois, puis reste immobile. */
+  .squelette {
+    display: grid;
+    gap: var(--espace-3);
+    animation: nervure-apparaitre var(--duree-entree) var(--courbe-entree) var(--delai-attente) backwards;
+  }
+  .squelette-ligne, .squelette-titre, .squelette-image {
+    border-radius: var(--rayon-petit);
+    background-color: var(--couleur-trait);
+    animation: nervure-respirer var(--duree-respiration) ease-in-out var(--delai-attente) 3 alternate;
+  }
+  .squelette-ligne { block-size: 0.875rem; }
+  .squelette-ligne:last-child { inline-size: 60%; }
+  .squelette-titre { block-size: 1.5rem; inline-size: 45%; }
+  .squelette-image { aspect-ratio: 16 / 9; border-radius: var(--rayon-moyen); }
+  @keyframes nervure-apparaitre { from { opacity: 0; } }
+  @keyframes nervure-respirer { to { opacity: calc(1 - 0.5 * var(--mouvement)); } }
+
+  /* ---------------------------------------------------------------------------------------------------------- le vide
+     Rien à montrer : dire quoi, pourquoi, et quoi faire. Un titre, une phrase, un bouton. */
+  .vide {
+    display: grid;
+    justify-items: center;
+    gap: var(--espace-3);
+    padding: var(--espace-6) var(--espace-4);
+    border: 1px dashed var(--couleur-bord);
+    border-radius: var(--rayon-moyen);
+    text-align: center;
+  }
+  .vide > * { margin: 0; }
+  .vide > p { max-inline-size: 36ch; color: var(--couleur-discret); }
+}

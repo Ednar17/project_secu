@@ -1,0 +1,13 @@
+# Les outils du backend (JDK, PostgreSQL, moteur WebAssembly) : voir backend/README.md.
+/outils
+# Le verrou des suites lourdes (site/essais-reels) : la duree d'un passage.
+/verrou-suite-lourde
+.env
+.env.*
+!.env.exemple
+node_modules/
+*.log
+*.tmp
+
+# Les releves que le banc du controle des connexions relit.
+!/backend/hote/base/essais-53300/*.log

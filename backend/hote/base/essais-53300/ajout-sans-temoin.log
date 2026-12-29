@@ -1,0 +1,5 @@
+2026-12-22 12:20:01.000 CET [6000] ERROR:  duplicate key value violates unique constraint "Note_pkey"
+2026-12-22 12:20:01.000 CET [6000] STATEMENT:  INSERT INTO "public"."Note" ("id", "author", "title", "body") VALUES ($1, $2, $3, $4)
+2026-12-22 12:20:02.140 CET [6004] ERROR:  canceling statement due to statement timeout
+2026-12-22 12:20:03.300 CET [6071] FATAL:  terminating connection due to administrator command
+2026-12-22 12:20:04.410 CET [6073] FATAL:  role "dv_bdg_absent" does not exist

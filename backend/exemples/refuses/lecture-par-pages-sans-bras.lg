@@ -1,0 +1,46 @@
+// attendu: S016 ligne 41
+// Une page sans bras : la route rend Note page par page, et la regle de lecture de l'`extend` joint un
+// `exists` a une autre condition. La base sauterait une a une les notes cachees. Remede : porter la condition dans
+// Share, un champ `ouvert: Bool`, et ecrire `exists Share(note == this, with == me, ouvert == true)`.
+type Password = Text<15..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+badge { table: User login: email secret: password session: 12 h idle: 15 min attempts: 5 per minute }
+
+table Note {
+  id: Id
+  author: Ref<User>
+  title: Text<1..200>
+  partagee: Bool
+  access read when author == me
+  access write when author == me
+  access delete when author == me
+}
+
+table Share {
+  id: Id
+  note: Ref<Note>
+  owner: Ref<User>
+  with: Ref<User>
+  access read when with == me or owner == me
+  access write when owner == me and note.author == me
+  access delete when owner == me
+}
+
+// Le cas en cause.
+extend Note {
+
+  access read when partagee and exists Share(note == this, with == me)
+}
+
+route GET /notes connected -> List<Note> {
+  return Note.all()
+}

@@ -1,0 +1,9 @@
+// attendu: T007 ligne 6
+// La condition est un texte, pas une reponse par oui ou non.
+table Journal {
+  id: Id
+  ligne: Text<1..500>
+  access read when ligne
+  access write when never
+  access delete when never
+}

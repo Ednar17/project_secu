@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- Maquette : le profil. -->
+<html lang="fr" data-theme="sombre" data-personnalite="unisson">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon profil (maquette)</title>
+  <link rel="stylesheet" href="../../site/mouvements/jetons.css">
+  <link rel="stylesheet" href="../../site/mouvements/elements.css">
+  <link rel="stylesheet" href="../../site/styles.css">
+  <link rel="stylesheet" href="maquette.css">
+</head>
+<body>
+  <div class="barre-maquette" role="note">
+    <strong>Maquette, rien n’est envoyé.</strong>
+    <a href="index.html">Tous les écrans</a>
+    <label for="etat">État <select id="etat" autocomplete="off">
+      <option value="plein">Mes critiques</option>
+      <option value="vide">Pas encore de critique</option>
+      <option value="pseudo">Pas encore de pseudo</option>
+      <option value="pseudo-forme">Pseudo trop court</option>
+      <option value="pseudo-refus">Pseudo refusé (403)</option>
+      <option value="pseudo-pose">Pseudo enregistré</option>
+      <option value="supprimer">Supprimer&nbsp;: la question</option>
+      <option value="supprimee">Critique supprimée</option>
+      <option value="supprimee-refus">Suppression impossible (404)</option>
+      <option value="partielle">Plus de 200 critiques</option>
+      <option value="finie">Session finie (401)</option>
+      <option value="incertain">Réponse perdue</option>
+      <option value="trop">Trop de demandes (429)</option>
+      <option value="lente">Trop lent (408)</option>
+      <option value="indisponible">Serveur indisponible (503)</option>
+      <option value="panne">Panne du serveur (500)</option>
+    </select></label>
+  </div>
+  <header class="entete">
+    <div class="entete-interieur">
+      <a class="marque" href="index.html">Films et séries</a>
+      <nav class="navigation" aria-label="Compte">
+        <ul>
+          <li><a href="profil.html" aria-current="page">Mon profil</a></li>
+          <li><a href="critique.html">Écrire</a></li>
+          <li><a href="deconnexion.html">Se déconnecter</a></li>
+        </ul>
+      </nav>
+      <button class="bouton-theme" type="button" id="bouton-theme">Thème&nbsp;: sombre</button>
+    </div>
+  </header>
+  <main class="vue">
+    <div class="ecran ecran-large">
+    <div data-si="plein supprimer supprimee supprimee-refus partielle vide pseudo-pose">
+      <h1 class="titre-vue" tabindex="-1">Qu’<span class="insecable">avez-vous</span> écrit&nbsp;?</h1>
+      <p class="chapeau">Vous signez «&nbsp;Marguerite&nbsp;».</p>
+    </div>
+    <h1 class="titre-vue" tabindex="-1" data-si="pseudo pseudo-forme pseudo-refus" hidden>Sous quel nom écrivez-vous&nbsp;?</h1>
+    <h1 class="titre-vue" tabindex="-1" data-si="finie incertain trop lente indisponible panne" hidden>Mon profil</h1>
+    <div class="annonce" role="status" data-focus tabindex="-1" data-si="pseudo-pose" hidden>C’est noté&nbsp;: vos critiques seront signées «&nbsp;Marguerite&nbsp;».</div>
+    <div class="annonce" role="status" data-focus tabindex="-1" data-si="supprimee" hidden>Votre critique de Roma est supprimée. <a class="lien" href="critique.html#nouvelle">Reprendre son texte</a></div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="supprimee-refus" hidden>
+      <p><strong>Cette critique n’a pas pu être supprimée.</strong> Elle n’existe peut-être déjà plus. Rechargez la page pour le vérifier.</p>
+    </div>
+    <p class="avertissement" data-si="partielle" hidden>Vous avez plus de 200 critiques&nbsp;: cette page en montre 200. Les autres se retrouvent sur la fiche de chaque œuvre.</p>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="finie" hidden>
+      <p><strong>Votre session est finie.</strong> Reconnectez-vous pour voir vos critiques.</p>
+      <a class="bouton" href="connexion.html">Me connecter</a>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="incertain" hidden>
+      <p><strong>La réponse s’est perdue.</strong> Votre demande a peut-être abouti&nbsp;: rechargez la page avant de recommencer.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="trop" hidden>
+      <p><strong>Trop de demandes.</strong> Vos critiques ne peuvent pas s’afficher&nbsp;; elles ne sont pas perdues. Attendez une minute, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="lente" hidden>
+      <p><strong>La demande a mis trop de temps.</strong> Vos critiques ne peuvent pas s’afficher&nbsp;; elles ne sont pas perdues. Vérifiez votre connexion internet, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="indisponible" hidden>
+      <p><strong>Le site est momentanément indisponible.</strong> Vos critiques ne peuvent pas s’afficher&nbsp;; elles ne sont pas perdues. Recommencez dans quelques minutes.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="panne" hidden>
+      <p><strong>Le site a eu un problème.</strong> Vos critiques ne peuvent pas s’afficher&nbsp;; elles ne sont pas perdues. Ce n’est pas de votre faute&nbsp;: recommencez plus tard.</p>
+    </div>
+    <form method="post" novalidate data-suite="pseudo-pose" data-si="pseudo pseudo-forme pseudo-refus" hidden>
+      <div class="champ">
+        <label for="pseudo">Votre pseudo</label>
+        <input id="pseudo" type="text" autocomplete="off" maxlength="30" aria-describedby="pseudo-aide pseudo-erreur pseudo-refus" data-faute="pseudo-forme pseudo-refus">
+        <p class="champ-aide" id="pseudo-aide">De 3 à 30 caractères. Tout le monde le verra, et il ne pourra plus changer. Évitez votre vrai nom.</p>
+        <p class="champ-erreur" id="pseudo-erreur" data-si="pseudo-forme" hidden>Ce pseudo est trop court&nbsp;: il faut 3 caractères au moins.</p>
+        <p class="champ-erreur" id="pseudo-refus" data-si="pseudo-refus" hidden>Ce pseudo n’a pas pu être enregistré. Essayez-en un autre.</p>
+      </div>
+      <div class="actions"><button class="bouton bouton-plein" type="submit">Garder ce pseudo</button></div>
+    </form>
+    <div class="message" data-si="vide pseudo-pose" hidden>
+      <p>Rien pour le moment. Choisissez un film ou une série que vous avez vus, et dites ce que vous en pensez.</p>
+      <a class="bouton bouton-plein" href="critique.html">Écrire ma première critique</a>
+    </div>
+    <ul class="mes-critiques" role="list" data-si="plein supprimer supprimee supprimee-refus partielle">
+      <li class="critique" data-si="plein supprimer supprimee-refus partielle">
+        <div class="critique-contenu">
+          <h3 class="critique-titre"><a href="critique.html#publiee">Roma</a></h3>
+          <p class="critique-date">2018, votre note&nbsp;: 9 sur 10, le 12 décembre 2026</p>
+          <p class="critique-texte">Une maison filmée à hauteur de regard, où chaque bruit compte. (Texte d’exemple.)</p>
+          <div class="critique-actions" data-si="plein supprimee-refus partielle">
+            <a class="bouton bouton-secondaire" href="critique.html#modifier" aria-label="Modifier ma critique de Roma">Modifier</a>
+            <button class="bouton bouton-danger" type="button" data-suite="supprimer" aria-label="Supprimer ma critique de Roma">Supprimer</button>
+          </div>
+          <div class="critique-actions" data-focus tabindex="-1" data-si="supprimer" hidden>
+            <p class="critique-question">Supprimer cette critique pour de bon&nbsp;?</p>
+            <button class="bouton bouton-danger" type="button" data-suite="supprimee">Oui, supprimer</button>
+            <button class="bouton bouton-secondaire" type="button" data-suite="plein">Non, la garder</button>
+          </div>
+        </div>
+      </li>
+      <li class="critique">
+        <div class="critique-contenu">
+          <h3 class="critique-titre"><a href="critique.html#publiee">Dark</a></h3>
+          <p class="critique-date">2017–2020, votre note&nbsp;: 7 sur 10, le 3 décembre 2026</p>
+          <p class="critique-texte">Trois saisons qui se tiennent, à condition d’accepter de s’y perdre. (Texte d’exemple.)</p>
+          <div class="critique-actions">
+            <a class="bouton bouton-secondaire" href="critique.html#modifier" aria-label="Modifier ma critique de Dark">Modifier</a>
+            <button class="bouton bouton-danger" type="button" data-suite="supprimer" aria-label="Supprimer ma critique de Dark">Supprimer</button>
+          </div>
+        </div>
+      </li>
+    </ul>
+    </div>
+  </main>
+  <script type="module" src="maquette.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Dossiers de travail des essais du serveur (créés puis effacés par tests/serveur.test.js)
+tests/.travail-*/
+# Sorties d'une compilation de l'esquisse dans le langage (jamais suivies)
+backend/sortie/
+node_modules/
+# Le catalogue récupéré et construit (outils/recuperer.js, outils/construire.js) : trop gros, et il se refait. Seul un petit
+# échantillon figé est suivi, dans donnees/echantillon/.
+donnees/catalogue/
+# Les clés des sources à compte (Trakt, TMDB) : jamais dans git.
+.env
+.env.*
+!.env.exemple
+# La copie épurée (node outils/livrer.js) : elle se refait.
+livraison/
+journaux/
+# Journaux et fichiers temporaires.
+*.log
+*.tmp

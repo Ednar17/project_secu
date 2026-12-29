@@ -1,0 +1,10 @@
+// attendu: S001 ligne 3
+// La regle de lecture n'est ecrite que dans un extend : la table doit la porter elle-meme.
+table Journal {
+  id: Id
+  access write when never
+  access delete when never
+}
+extend Journal {
+  access read when never
+}

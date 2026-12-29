@@ -1,0 +1,18 @@
+// attendu: S009 ligne 5
+// Un champ de User lu par une regle donne un droit : pour l'instant il doit etre un Bool.
+table User {
+  id: Id
+  level: Int<0..9>
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Report {
+  id: Id
+  author: Ref<User>
+  min: Int<0..9>
+  access read when author == me or author.level == min
+  access write when author == me
+  access delete when never
+}

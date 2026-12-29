@@ -1,0 +1,12 @@
+// attendu: T002 ligne 10
+// Un parametre ne prend pas le nom d'une table : dans le corps, `User` se lirait comme la table.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+route GET /x (User: Int) -> Int {
+  return User + 1
+}

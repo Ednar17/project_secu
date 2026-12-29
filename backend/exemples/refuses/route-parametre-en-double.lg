@@ -1,0 +1,5 @@
+// attendu: T018 ligne 3
+// Deux parametres du meme nom, a la casse pres.
+route GET /somme (a: Int, A: Int) -> Int {
+  return a + A
+}

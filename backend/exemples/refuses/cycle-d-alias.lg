@@ -1,0 +1,11 @@
+// attendu: T011 ligne 3
+// Un alias qui se definit par lui-meme, a travers un autre.
+type Titre = Libelle
+type Libelle = Titre
+table Journal {
+  id: Id
+  titre: Titre
+  access read when never
+  access write when never
+  access delete when never
+}

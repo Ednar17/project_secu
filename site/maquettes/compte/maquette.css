@@ -1,0 +1,110 @@
+/* La maquette des écrans de compte. Les couleurs, les espaces et les pièces viennent du noyau et de la feuille du site ; ici, la mise en
+   place, et la barre qui choisit l'état montré. Cette barre n'existe pas dans le site. */
+
+.ecran {
+  display: grid;
+  gap: var(--espace-5);
+  max-width: 34rem;
+  padding-top: var(--espace-6);
+}
+
+.ecran-large {
+  max-width: var(--largeur-lecture);
+}
+
+.ecran form,
+.fiche-compte form {
+  display: grid;
+  gap: var(--espace-5);
+}
+
+.ecran .annonce,
+.fiche-compte .annonce,
+.ecran .avertissement {
+  margin: 0;
+}
+
+.message {
+  display: grid;
+  gap: var(--espace-3);
+  justify-items: start;
+}
+
+.message h2 {
+  font-size: var(--texte-titre-3);
+}
+
+.fiche-compte {
+  display: grid;
+  gap: var(--espace-5);
+  max-width: var(--largeur-lecture);
+  padding-top: var(--espace-6);
+}
+
+/* Le champ du noyau range son contrôle sous son étiquette ; une case à cocher, elle, est à côté. */
+.fiche-compte .champ-case {
+  grid-template-columns: none;
+}
+
+.fiche-compte .champ textarea {
+  min-height: 12rem;
+  line-height: var(--interligne-lecture);
+}
+
+.mes-critiques {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+/* La barre de la maquette : en pointillé, pour qu'on ne la prenne pas pour une pièce du site. */
+.barre-maquette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-4);
+  padding: var(--espace-3) var(--marge-page);
+  border-bottom: 1px dashed var(--couleur-bord);
+  font-size: var(--texte-note);
+}
+
+.barre-maquette label {
+  display: flex;
+  flex: 1 1 18rem;
+  min-width: 0;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+.barre-maquette select {
+  flex: 1;
+  min-width: 0;
+  max-width: 28rem;
+  min-height: var(--cible);
+  padding: 0 var(--espace-2);
+  border: 1px solid var(--couleur-bord);
+  border-radius: var(--rayon-petit);
+  background: var(--couleur-surface);
+}
+
+.barre-maquette a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+.sommaire {
+  display: grid;
+  gap: var(--espace-5);
+  padding: 0;
+  list-style: none;
+}
+
+/* La feuille du site n'est dans aucune couche : son « display: grid » l'emporterait sur l'attribut hidden, que le noyau range dans la sienne. */
+[hidden] {
+  display: none !important;
+}
+
+.insecable {
+  white-space: nowrap;
+}

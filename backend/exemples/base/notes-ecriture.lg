@@ -1,0 +1,81 @@
+// attendu: OK
+// Les tables de exemples\base\notes-lecture.lg (celles de
+// exemples\notes.lg), mot pour mot, puis les routes qui creent et suppriment des notes et des partages, et la
+// lecture simple. Joue par hote\base\EssaisEcriture.java sur la base jetable (hote\base\base.ps1) :
+// l'hote seul pose l'utilisateur, lie `me` et tire la cle ; PostgreSQL applique les regles d'ecriture et de
+// suppression.
+// Types qui valident : aucune donnee texte sans taille maximale.
+type Title = Text<1..200>
+type Body = Text<0..20_000>
+type Password = Text<12..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  // Chacun ne lit et ne modifie que sa propre ligne. Aucun compte ne se supprime ici.
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  title: Title
+  body: Body
+  public: Bool
+
+  // La regle est ecrite une fois, ici. Elle s'applique a toute requete.
+  access read when public or author == me
+  access write when author == me
+  access delete when author == me
+}
+
+// Un partage : le proprietaire d'une note la montre a un autre utilisateur.
+// Le champ owner recopie l'auteur de la note. Sans lui, lire Share obligerait a
+// consulter Note, dont la lecture consulte deja Share : un cycle, refuse (S006).
+table Share {
+  id: Id
+  note: Ref<Note>
+  owner: Ref<User>
+  with: Ref<User>
+
+  access read when with == me or owner == me
+  // On ne partage que ses propres notes, et owner doit bien etre l'auteur.
+  access write when owner == me and note.author == me
+  access delete when owner == me
+}
+
+// Une regle peut en etendre une autre : une note partagee avec moi m'est lisible.
+extend Note {
+  access read when exists Share(note == this, with == me)
+}
+
+// Creer une note (page d'exemple, `creer`). L'auteur est l'utilisateur de l'appel (`me`), lie par l'hote ;
+// la cle est tiree au hasard par l'hote ; la regle d'ecriture de Note (WITH CHECK) decide.
+route POST /notes connected (title: Title, body: Body, public: Bool) -> Ref<Note> {
+  return Note.create { author: me, title: title, body: body, public: public }
+}
+
+// Supprimer une note (page d'exemple, `supprimer`) : la regle de suppression de Note decide ; une note
+// partagee ne se supprime pas tant que son partage existe (ON DELETE RESTRICT).
+route DELETE /notes connected (id: Ref<Note>) -> Ref<Note> {
+  return Note.delete(id)
+}
+
+// Partager une de ses notes : owner est l'utilisateur de l'appel ; la regle d'ecriture de Share exige
+// aussi que la note soit la sienne (note.author == me).
+route POST /shares connected (note: Ref<Note>, with: Ref<User>) -> Ref<Share> {
+  return Share.create { note: note, owner: me, with: with }
+}
+
+route DELETE /shares connected (id: Ref<Share>) -> Ref<Share> {
+  return Share.delete(id)
+}
+
+// La lecture, pour voir ce que les ecritures ont fait.
+route GET /notes connected -> List<Note> {
+  return Note.all()
+}

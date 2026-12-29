@@ -1,0 +1,27 @@
+// attendu: S017 ligne 22
+// `unique (titre)` sur une table dont chacun ne lit que ses lignes. Le refus d'un titre deja pris
+// dirait a Bob qu'Alice, ou un autre, a une note de ce titre.
+type Password = Text<15..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  auteur: Ref<User>
+  titre: Text<1..200>
+
+  // Juste : la ligne en double serait a celui qui cree.
+  unique (titre)
+
+  access read when auteur == me
+  access write when auteur == me
+  access delete when auteur == me
+}

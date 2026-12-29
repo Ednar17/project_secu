@@ -1,0 +1,102 @@
+:root {
+  color-scheme: dark;
+  --fond: light-dark(#f6f7f9, #14171c);
+  --carte: light-dark(#ffffff, #1d2229);
+  --encre: light-dark(#1d242d, #e8ecf1);
+  --discret: light-dark(#5b6775, #9eabba);
+  --trait: light-dark(#d4dae1, #39424d);
+  --bord: light-dark(#7b8794, #74818f); /* celui d'une commande : 3 au moins sur le fond et sur une carte (WCAG 1.4.11) */
+  --accent: light-dark(#0b6a75, #68c8d3);
+}
+:root[data-theme='clair'] { color-scheme: light; }
+
+/* Une couleur que lit une toile : déclarée, elle arrive calculée (rgb(…)) et non telle qu'elle est écrite (light-dark(…)). */
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0b6a75;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 62rem;
+  padding: 1rem 1.25rem 4rem;
+  background: var(--fond);
+  color: var(--encre);
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+
+h1 { margin: 0.5rem 0 0; font-size: 1.75rem; line-height: 1.2; }
+h2 { margin: 0 0 0.5rem; font-size: 1.25rem; line-height: 1.3; scroll-margin-top: 1rem; }
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+header p, .discret { color: var(--discret); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+button {
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--bord);
+  border-radius: 0.4rem;
+  background: var(--carte);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.onglets { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--trait); }
+.onglets button { border-color: transparent; border-radius: 0; background: none; color: var(--discret); }
+.onglets button[aria-selected='true'] { box-shadow: inset 0 -3px var(--accent); color: inherit; font-weight: 600; }
+
+.scene { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem; align-items: center; }
+.cadre { display: block; width: 100%; height: 18rem; border: 1px solid var(--trait); border-radius: 0.4rem; background: var(--carte); }
+#couleurs { height: 8rem; }
+
+.cadran { display: block; width: 100%; max-width: 18rem; margin: auto; fill: var(--encre); font-size: 11px; font-variant-numeric: tabular-nums; }
+.cadran line { stroke: var(--discret); stroke-width: 1.5; }
+.cadran-face { fill: var(--carte); stroke: var(--trait); stroke-width: 2; }
+.cadran-aiguille, .cadran-moyeu { fill: var(--accent); }
+.cadran-valeur { font-size: 18px; font-weight: 600; }
+
+.commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.commandes button { min-width: 6.5rem; }
+.commandes label { display: flex; align-items: center; gap: 0.75rem; }
+input[type='range'] { min-height: 2.75rem; accent-color: var(--accent); }
+input[type='number'], input[type='color'], input[type='text'] { min-height: 2.75rem; border: 1px solid var(--bord); border-radius: 0.4rem; background: var(--carte); color: inherit; font: inherit; }
+input[type='number'] { width: 6.5rem; padding: 0 0.6rem; }
+input[type='text'] { width: 9rem; padding: 0 0.6rem; }
+input[type='color'] { width: 4.5rem; padding: 0.25rem; }
+#dessin h2 { margin-top: 1.75rem; }
+
+.colonnes { display: grid; grid-template-columns: 14rem minmax(0, 40rem); gap: 2.5rem; align-items: start; }
+.sommaire { position: sticky; top: 1rem; }
+.sommaire ol { margin: 0; padding: 0; list-style: none; }
+.sommaire a { display: block; padding: 0.55rem 0.75rem; border-left: 3px solid var(--trait); color: var(--discret); text-decoration: none; }
+.sommaire a[aria-current] { border-color: var(--accent); color: var(--encre); font-weight: 600; }
+article section { padding-bottom: 2.5rem; }
+
+/* Dans une étiquette, le mot est seul : il lui faut toute la place d'un doigt. */
+label [data-mot] { padding-block: 0.6rem; }
+[data-mot] { cursor: help; text-decoration: underline dotted var(--accent); text-underline-offset: 0.2em; }
+.bulle {
+  position: fixed;
+  max-width: min(20rem, calc(100vw - 1rem));
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.4rem;
+  background: var(--encre);
+  color: var(--fond);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 44rem) {
+  .scene, .colonnes { grid-template-columns: minmax(0, 1fr); }
+  .sommaire { position: static; }
+  .cadran { max-width: 13rem; }
+}
+
+@media print {
+  .onglets, .commandes, .sommaire { display: none; }
+}

@@ -1,0 +1,57 @@
+// attendu: OK
+// Les tables de exemples\notes.lg, mot pour mot a partir de la ligne 6,
+// et la route de la page d'exemple qui lit les notes (lignes 55 a 57). L'hote seul pose l'utilisateur ;
+// PostgreSQL applique la regle de lecture de Note et celle de son extend.
+
+// Types qui valident : aucune donnee texte sans taille maximale.
+type Title = Text<1..200>
+type Body = Text<0..20_000>
+type Password = Text<12..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  // Chacun ne lit et ne modifie que sa propre ligne. Aucun compte ne se supprime ici.
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  title: Title
+  body: Body
+  public: Bool
+
+  // La regle est ecrite une fois, ici. Elle s'applique a toute requete.
+  access read when public or author == me
+  access write when author == me
+  access delete when author == me
+}
+
+// Un partage : le proprietaire d'une note la montre a un autre utilisateur.
+// Le champ owner recopie l'auteur de la note. Sans lui, lire Share obligerait a
+// consulter Note, dont la lecture consulte deja Share : un cycle, refuse (S006).
+table Share {
+  id: Id
+  note: Ref<Note>
+  owner: Ref<User>
+  with: Ref<User>
+
+  access read when with == me or owner == me
+  // On ne partage que ses propres notes, et owner doit bien etre l'auteur.
+  access write when owner == me and note.author == me
+  access delete when owner == me
+}
+
+// Une regle peut en etendre une autre : une note partagee avec moi m'est lisible.
+extend Note {
+  access read when exists Share(note == this, with == me)
+}
+
+route GET /notes connected -> List<Note> {
+  return Note.all()
+}

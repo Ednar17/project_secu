@@ -1,0 +1,42 @@
+// attendu: OK
+// Les formes ajoutees au tour de corrections : `connected` et un champ d'autorite.
+// Attendu : aucune erreur, quatre avertissements (S011 pour chaque `connected` et pour
+// la suppression par un moderateur, S012 en plus pour la table personnelle).
+
+type Texte = Text<1..500>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Text<15..200>>
+  // Lu par une regle plus bas : c'est un champ d'autorite. L'application ne peut
+  // ni le remplir ni le modifier ; seul un administrateur de la base nomme un moderateur.
+  moderator: Bool
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Message {
+  id: Id
+  author: Ref<User>
+  body: Texte
+
+  // Tout utilisateur connecte lit tous les messages : c'est dit par un avertissement.
+  access read when connected
+  access write when author == me
+  // L'auteur supprime son message ; un moderateur supprime n'importe lequel.
+  access delete when author == me or exists User(id == me, moderator == true)
+}
+
+table Profile {
+  id: Id
+  owner: Ref<User>
+  city: Texte personal
+
+  // Une donnee personnelle lisible par tout utilisateur connecte : deux avertissements.
+  access read when connected
+  access write when owner == me
+  access delete when owner == me
+}

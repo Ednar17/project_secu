@@ -1,0 +1,14 @@
+// attendu: T008 ligne 11
+// Une ligne de Journal n'est pas un utilisateur : id et me ne se comparent pas.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+table Journal {
+  id: Id
+  access read when id == me
+  access write when never
+  access delete when never
+}

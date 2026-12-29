@@ -1,0 +1,52 @@
+// attendu: OK
+// Le module des essais hote\http\EssaisHttp.java, compile avec --http par hote\http\http.ps1.
+// Une route de chaque sorte : GET /suivant ne lit pas la base, elle est servie ; GET /notes lit la base pour un
+// utilisateur connecte : 401 sans badge ; GET /annonces lit la base sans utilisateur
+// connecte : 501, pas servie. Ces essais n'ouvrent aucune base.
+
+type Title = Text<1..200>
+type Body = Text<0..20_000>
+type Password = Text<12..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  title: Title
+  body: Body
+
+  access read when author == me
+  access write when author == me
+  access delete when author == me
+}
+
+// Une table lisible par tous, sans utilisateur connecte (avertissement S002 attendu).
+table Annonce {
+  id: Id
+  titre: Title
+
+  access read when always
+  access write when never
+  access delete when never
+}
+
+route GET /notes connected -> List<Note> {
+  return Note.all()
+}
+
+route GET /annonces -> List<Annonce> {
+  return Annonce.all()
+}
+
+route GET /suivant (n: Int<0..1000>) -> Int {
+  return n + 1
+}

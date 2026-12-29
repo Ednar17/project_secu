@@ -1,0 +1,9 @@
+// attendu: T004 ligne 6
+// Deux regles de lecture dans le meme bloc.
+table Journal {
+  id: Id
+  access read when never
+  access read when never
+  access write when never
+  access delete when never
+}

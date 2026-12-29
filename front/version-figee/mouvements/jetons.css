@@ -1,0 +1,266 @@
+/* Les jetons : tout ce qu'une feuille de style a le droit de choisir. L'image : la boîte de crayons de l'atelier. On ne mélange pas
+   sa propre couleur dans un coin, on prend un crayon de la boîte ; changer la boîte change toute la maison.
+
+   Trois calques, du plus faible au plus fort. La feuille du site, hors calque, passe toujours devant.
+
+     1. La famille         ce que tous les sites partagent : le mouvement, les espaces, les tailles. On n'y touche pas.
+     2. Les couleurs       calculées à partir de deux teintes : un site tout neuf n'a que ces deux angles à choisir.
+     3. Les personnalités  Unisson, la Revue, le Laboratoire : leurs polices et leur palette, réglées à la main.
+
+   Les contrastes, du texte (ou du bord) sur la moins favorable des surfaces, arrondis vers le bas. Ils sont calculés par
+   essais/mouvements/jetons.test.js, qui refuse la feuille si un seul est faux ou trop faible, et qui essaie aussi le tour des
+   teintes, de quinze en quinze degrés.
+
+                                        sans nom       unisson        revue       laboratoire
+     texte / fond              exigé  clair  sombre  clair  sombre  clair  sombre  clair  sombre
+     encre / surfaces              7,0   15,6   13,6   15,7   14,0   15,6   13,3   15,2   13,8
+     encre / survol                7,0   12,9   11,3   13,0   11,6   13,0   11,0   12,6   11,5
+     discret / surfaces            4,5    6,5    7,5    6,6    7,3    6,5    7,4    6,5    7,7
+     discret / accent-doux         4,5    6,4    7,0    6,5    7,0    6,4    7,0    6,5    7,1
+     accent / surfaces             4,5    5,2    8,7    4,9    6,4    5,7    8,0    5,1   10,4
+     accent / accent-doux          4,5    5,1    8,1    4,8    6,1    5,5    7,5    5,1    9,5
+     sur-accent / accent           4,5    6,2   10,4    5,8    7,8    6,7    9,7    6,1   11,7
+     sur-accent / accent-survol    4,5    7,8   11,4    7,4    9,1    8,3   10,8    7,6   12,3
+     danger / surfaces             4,5    5,6    7,1    5,6    7,2    5,6    7,1    5,5    7,3
+     reussite / surfaces           4,5    5,5    9,3    5,5    9,5    5,5    9,3    5,4    9,6
+     attention / surfaces          4,5    5,4    9,4    5,4    9,6    5,4    9,4    5,3    9,7
+     bord / surfaces               3,0    3,7    3,9    3,7    3,9    3,7    3,9    3,7    4,0 */
+@layer nervure.jetons, nervure.mouvements, nervure.demonstration;
+
+@layer nervure.jetons {
+  /* ------------------------------------------------------------------------------------------------- 1. la famille */
+  :root {
+    /* Le robinet : 1, tout bouge ; 0, rien. Chaque durée et chaque distance est multipliée par lui. */
+    --mouvement: 1;
+
+    --duree-toucher: calc(100ms * var(--mouvement));
+    --duree-couleur: calc(100ms * var(--mouvement));
+    --duree-sortie: calc(160ms * var(--mouvement));
+    --duree-entree: calc(240ms * var(--mouvement));
+    --duree-trajet: calc(320ms * var(--mouvement));
+    --duree-recit: calc(700ms * var(--mouvement));      /* le grand geste, un par écran */
+    --duree-decalage: calc(40ms * var(--mouvement));    /* d'un élément au suivant, dans une cascade */
+    --duree-respiration: calc(1600ms * var(--mouvement));
+    /* Une attente plus courte ne se dessine pas. C'est un délai, pas un mouvement : le robinet n'y touche pas. */
+    --delai-attente: 1s;
+
+    /* On entre en freinant, on sort en accélérant, on se déplace en faisant les deux. */
+    --courbe-entree: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --courbe-sortie: cubic-bezier(0.4, 0, 1, 1);
+    --courbe-trajet: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --pas-court: calc(0.5rem * var(--mouvement));
+    --pas-long: calc(2rem * var(--mouvement));
+
+    --espace-1: 0.25rem;
+    --espace-2: 0.5rem;
+    --espace-3: 0.75rem;
+    --espace-4: 1rem;
+    --espace-5: 1.5rem;
+    --espace-6: 2.5rem;
+    --espace-7: 4rem;
+    --espace-8: 6rem;                                   /* entre deux grandes parties */
+    --marge-page: clamp(1rem, 4vw, 2.5rem);
+    --largeur-page: 76rem;
+    --largeur-lecture: 38rem;                           /* environ 65 signes par ligne */
+    --cible: 2.75rem;                                   /* ce qui se touche du doigt : 44 points */
+
+    --rayon-petit: 0.375rem;                            /* boutons, champs */
+    --rayon-moyen: 0.75rem;                             /* images, panneaux */
+    --rayon-grand: 1.25rem;                             /* la grande scène */
+    --rayon-plein: 100vmax;
+
+    /* Sept tailles, pas une de plus. Les grandes suivent la largeur de l'écran, entre un plancher et un plafond. Le plafond ne dépasse
+       jamais deux fois et demie le plancher, et il reste des « rem » : le zoom et la taille choisie dans le navigateur marchent. */
+    --texte-note: 0.875rem;
+    --texte-corps: 1.0625rem;
+    --texte-lecture: clamp(1.125rem, 1.06rem + 0.3vw, 1.25rem);
+    --texte-titre-3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+    --texte-titre-2: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
+    --texte-titre-1: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);       /* un seul par écran */
+    --texte-chiffre: clamp(3.5rem, 2.4rem + 4.5vw, 6.5rem);     /* un seul par écran */
+    --interligne-corps: 1.55;
+    --interligne-lecture: 1.6;
+    --interligne-titre: 1.05;
+
+    /* La profondeur vient de la surface. L'ombre est pour ce qui flotte vraiment : une bulle, une fenêtre. Elle en a deux : une courte et
+       nette au ras de l'objet, une longue et floue plus bas. */
+    --ombre-flottante: 0 1px 2px rgb(0 0 0 / 0.18), 0 16px 40px -16px rgb(0 0 0 / 0.45);
+  }
+
+  /* Le thème : sombre par défaut ; « clair » quand on le demande ; « auto » suit le système. Il se pose aussi sur un morceau de page. */
+  :root, [data-theme='sombre'] { color-scheme: dark; }
+  [data-theme='clair'] { color-scheme: light; }
+  [data-theme='auto'] { color-scheme: light dark; }
+
+  /* Pendant la bascule d'un thème à l'autre (theme.js), les couleurs changent d'un coup : sinon chaque élément fond à son rythme, et la
+     page scintille. */
+  [data-bascule] { --duree-couleur: calc(0ms * var(--mouvement)); }
+
+  /* ------------------------------------------------------------------------------------------------ 2. les couleurs
+     Elles s'écrivent en OKLCH : clarté, vivacité, teinte (un angle, de 0 à 360). La clarté fait le contraste, la teinte fait le
+     caractère. Les clartés sont donc écrites une fois pour toutes, et l'on ne tourne que les teintes : la couleur change, pas la
+     lisibilité. */
+  :root {
+    --teinte-fond: 165;
+    --teinte-accent: 155;
+  }
+
+  /* Le repli, pour un navigateur d'avant mai 2024 (sans light-dark) : le thème sombre sans nom, seul. Un essai vérifie que ces
+     numéros sont bien ceux que donnent les formules du dessous. */
+  :root {
+    /* REPLI */
+    --couleur-fond: #070f0c;
+    --couleur-surface: #0e1a15;
+    --couleur-surface-haute: #182720;
+    --couleur-trait: #2c3c35;
+    --couleur-bord: #73857c;
+    --couleur-encre: #ebf2ef;
+    --couleur-discret: #a9b8b1;
+    --couleur-accent: #81d39f;
+    --couleur-sur-accent: #06150c;
+    --couleur-danger: #fc928a;
+    --couleur-reussite: #7cdd93;
+    --couleur-attention: #f4c26a;
+    --couleur-survol: #26352e;
+    --couleur-accent-survol: #96d9ad;
+    --couleur-accent-doux: #1a2d23;
+    --couleur-voile: rgb(0 0 0 / 0.7);
+  }
+
+  /* light-dark(clair, sombre) : une étiquette à deux faces, le navigateur montre la bonne. Les règles visent aussi [data-personnalite],
+     parce qu'une variable garde la valeur qu'elle avait à l'endroit où elle est écrite : il faut refaire le calcul sur place. */
+  @supports (color: light-dark(red, red)) {
+    :root, [data-personnalite] {
+      --couleur-fond: light-dark(oklch(0.975 0.004 var(--teinte-fond)), oklch(0.16 0.016 var(--teinte-fond)));
+      --couleur-surface: light-dark(oklch(1 0 0), oklch(0.205 0.02 var(--teinte-fond)));
+      --couleur-surface-haute: light-dark(oklch(0.945 0.007 var(--teinte-fond)), oklch(0.255 0.024 var(--teinte-fond)));
+      /* « trait » sépare, on peut s'en passer ; « bord » dessine un champ ou un bouton, il doit se voir. */
+      --couleur-trait: light-dark(oklch(0.87 0.01 var(--teinte-fond)), oklch(0.34 0.025 var(--teinte-fond)));
+      --couleur-bord: light-dark(oklch(0.57 0.02 var(--teinte-fond)), oklch(0.6 0.025 var(--teinte-fond)));
+      --couleur-encre: light-dark(oklch(0.19 0.02 var(--teinte-fond)), oklch(0.955 0.008 var(--teinte-fond)));
+      --couleur-discret: light-dark(oklch(0.44 0.025 var(--teinte-fond)), oklch(0.77 0.02 var(--teinte-fond)));
+      --couleur-accent: light-dark(oklch(0.48 0.11 var(--teinte-accent)), oklch(0.8 0.11 var(--teinte-accent)));
+      --couleur-sur-accent: light-dark(oklch(1 0 0), oklch(0.18 0.03 var(--teinte-accent)));
+
+      /* Ces trois-là ont un sens : aucune personnalité ne les change, et elles vont toujours avec un mot. */
+      --couleur-danger: light-dark(oklch(0.5 0.18 27), oklch(0.77 0.13 25));
+      --couleur-reussite: light-dark(oklch(0.47 0.1 150), oklch(0.82 0.14 150));
+      --couleur-attention: light-dark(oklch(0.49 0.1 70), oklch(0.84 0.12 80));
+
+      /* Des mélanges : le doigt passe, un peu d'encre tombe dans la peinture. En « oklab », pas en « oklch », où un bleu très dilué
+         vire au rose. */
+      --couleur-survol: color-mix(in oklab, var(--couleur-surface-haute), var(--couleur-encre) 8%);
+      --couleur-accent-survol: color-mix(in oklab, var(--couleur-accent), var(--couleur-encre) 18%);
+      --couleur-accent-doux: color-mix(in oklab, var(--couleur-surface), var(--couleur-accent) 12%);
+      --couleur-voile: light-dark(oklch(0.2 0.02 265 / 0.45), oklch(0.08 0.01 265 / 0.7));
+    }
+  }
+
+  /* ------------------------------------------------------------------------------------------- 3. les personnalités
+     À poser sur <html> pour un site entier, ou sur un morceau de page. Les valeurs viennent de la direction de design du 27 décembre
+     2026. Un site de plus : copier un bloc, ou n'écrire que les deux teintes. Aucune police n'est téléchargée. */
+  :root, [data-personnalite] {
+    --police-interface: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+    --police-texte: var(--police-interface);
+    --police-titre: var(--police-interface);
+    --police-une: var(--police-titre);                  /* le très grand titre d'une page */
+    --police-chiffre: var(--police-titre);
+    --graisse-titre: 650;
+    --graisse-chiffre: var(--graisse-titre);
+  }
+
+  /* La salle, lumières éteintes : un noir chaud, un corail, des titres droits et larges. */
+  [data-personnalite='unisson'] {
+    --police-titre: Bahnschrift, 'DIN Alternate', 'Avenir Next', system-ui, sans-serif;
+    --graisse-titre: 600;
+  }
+
+  /* Le journal du matin : une encre bleu nuit, une police faite pour lire à toutes les tailles, une couleur par rubrique. */
+  [data-personnalite='revue'] {
+    --police-une: 'Sitka Banner', 'Iowan Old Style', ui-serif, Georgia, serif;
+    --police-titre: 'Sitka Heading', 'Iowan Old Style', ui-serif, Georgia, serif;
+    --police-texte: 'Sitka Text', 'Iowan Old Style', ui-serif, Georgia, serif;
+  }
+
+  /* L'instrument dans le noir : des questions en Constantia, des nombres fins, une couleur par loi. */
+  [data-personnalite='laboratoire'] {
+    --police-titre: Constantia, 'Iowan Old Style', ui-serif, Georgia, serif;
+    --police-chiffre: Bahnschrift, 'DIN Alternate', system-ui, sans-serif;
+    --graisse-chiffre: 300;
+    --police-equation: 'Cambria Math', 'STIX Two Math', math, serif;
+  }
+
+  @supports (color: light-dark(red, red)) {
+    [data-personnalite='unisson'] {
+      --couleur-fond: light-dark(oklch(0.975 0.003 250), oklch(0.16 0.008 30));
+      --couleur-surface: light-dark(oklch(1 0 0), oklch(0.205 0.01 30));
+      --couleur-surface-haute: light-dark(oklch(0.945 0.005 250), oklch(0.255 0.012 30));
+      --couleur-trait: light-dark(oklch(0.87 0.007 250), oklch(0.34 0.012 30));
+      --couleur-bord: light-dark(oklch(0.57 0.012 250), oklch(0.6 0.015 30));
+      --couleur-encre: light-dark(oklch(0.19 0.012 30), oklch(0.96 0.006 60));
+      --couleur-discret: light-dark(oklch(0.44 0.012 30), oklch(0.76 0.012 40));
+      --couleur-accent: light-dark(oklch(0.53 0.19 31), oklch(0.74 0.155 35));
+      --couleur-sur-accent: light-dark(oklch(1 0 0), oklch(0.17 0.03 35));
+    }
+
+    [data-personnalite='revue'] {
+      --couleur-fond: light-dark(oklch(0.975 0.004 250), oklch(0.165 0.018 265));
+      --couleur-surface: light-dark(oklch(1 0 0), oklch(0.21 0.022 265));
+      --couleur-surface-haute: light-dark(oklch(0.945 0.008 255), oklch(0.26 0.026 265));
+      --couleur-trait: light-dark(oklch(0.87 0.012 255), oklch(0.34 0.026 265));
+      --couleur-bord: light-dark(oklch(0.57 0.025 260), oklch(0.6 0.03 265));
+      --couleur-encre: light-dark(oklch(0.19 0.02 265), oklch(0.95 0.008 265));
+      --couleur-discret: light-dark(oklch(0.44 0.025 265), oklch(0.77 0.018 265));
+      --couleur-sur-accent: light-dark(oklch(1 0 0), oklch(0.18 0.02 265));
+
+      --rubrique-monde: light-dark(oklch(0.48 0.17 258), oklch(0.79 0.105 255));
+      --rubrique-algerie: light-dark(oklch(0.47 0.12 153), oklch(0.8 0.14 155));
+      --rubrique-guerres: light-dark(oklch(0.5 0.19 28), oklch(0.74 0.155 28));
+      --rubrique-ia: light-dark(oklch(0.5 0.19 308), oklch(0.79 0.12 310));
+      --rubrique-science: light-dark(oklch(0.47 0.08 212), oklch(0.81 0.11 205));
+      --rubrique-sante: light-dark(oklch(0.47 0.11 125), oklch(0.83 0.14 120));
+      --couleur-accent: var(--rubrique-monde);
+    }
+    /* La rubrique affichée prête sa couleur à l'accent. À poser sur le même élément que data-personnalite. */
+    [data-personnalite='revue'][data-rubrique='algerie'] { --couleur-accent: var(--rubrique-algerie); }
+    [data-personnalite='revue'][data-rubrique='guerres'] { --couleur-accent: var(--rubrique-guerres); }
+    [data-personnalite='revue'][data-rubrique='ia'] { --couleur-accent: var(--rubrique-ia); }
+    [data-personnalite='revue'][data-rubrique='science'] { --couleur-accent: var(--rubrique-science); }
+    [data-personnalite='revue'][data-rubrique='sante'] { --couleur-accent: var(--rubrique-sante); }
+
+    [data-personnalite='laboratoire'] {
+      --couleur-fond: light-dark(oklch(0.97 0.007 255), oklch(0.145 0.028 272));
+      --couleur-surface: light-dark(oklch(1 0 0), oklch(0.195 0.034 272));
+      --couleur-surface-haute: light-dark(oklch(0.94 0.012 258), oklch(0.25 0.04 272));
+      --couleur-trait: light-dark(oklch(0.86 0.018 260), oklch(0.34 0.04 272));
+      --couleur-bord: light-dark(oklch(0.57 0.035 265), oklch(0.6 0.045 272));
+      --couleur-encre: light-dark(oklch(0.2 0.035 272), oklch(0.95 0.01 270));
+      --couleur-discret: light-dark(oklch(0.44 0.035 270), oklch(0.77 0.025 270));
+      --couleur-accent: light-dark(oklch(0.5 0.105 72), oklch(0.86 0.145 86));
+      --couleur-sur-accent: light-dark(oklch(1 0 0), oklch(0.2 0.04 80));
+
+      /* La couleur dit quelle loi on regarde, et le trait la double : tirets, trait plein, pointillés. */
+      --loi-newton: light-dark(oklch(0.49 0.16 256), oklch(0.76 0.12 245));
+      --loi-einstein: light-dark(oklch(0.5 0.105 72), oklch(0.86 0.145 86));
+      --loi-changee: light-dark(oklch(0.51 0.2 352), oklch(0.75 0.17 350));
+    }
+  }
+
+  /* ------------------------------------------------------------------------------------------------- pour la personne
+     « Plus de contraste », réglage du système : ce qui était discret prend la couleur de l'encre. */
+  @media (prefers-contrast: more) {
+    :root, [data-personnalite] {
+      --couleur-discret: var(--couleur-encre);
+      --couleur-trait: var(--couleur-encre);
+      --couleur-bord: var(--couleur-encre);
+    }
+  }
+
+  /* Le mouvement : le système d'abord, puis le choix fait dans la page, qui gagne. */
+  @media (prefers-reduced-motion: reduce) {
+    :root { --mouvement: 0; }
+  }
+  :root[data-mouvement='oui'] { --mouvement: 1; }
+  :root[data-mouvement='non'] { --mouvement: 0; }
+}

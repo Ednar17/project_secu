@@ -1,0 +1,27 @@
+// attendu: T023 ligne 26
+// `posee` est `now`, la base y met l'heure. Une route qui la recevrait du client la laisserait forger.
+type Password = Text<15..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  auteur: Ref<User>
+  posee: Int now
+
+  access read when auteur == me
+  access write when auteur == me
+  access delete when auteur == me
+}
+
+route POST /notes connected (posee: Int) -> Ref<Note> {
+  return Note.create { auteur: me, posee: posee }
+}

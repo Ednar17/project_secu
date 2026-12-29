@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- La page des recettes de Nervure. -->
+<html lang="fr" data-theme="sombre">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Les recettes : onglets, animation, dessin, cadran, glossaire, sommaire</title>
+  <link rel="icon" href="../exemple/icone.svg" type="image/svg+xml">
+  <script src="../mouvements/ouverture.js" data-cle="nervure-"></script>
+  <link rel="stylesheet" href="recettes.css">
+  <script type="module" src="page.js"></script>
+</head>
+<body>
+  <header>
+    <div class="tete">
+      <h1>Les recettes</h1>
+      <button type="button" id="theme"></button>
+    </div>
+    <p>Des besoins courants, faits avec le noyau. Chaque fichier se copie et s’adapte.</p>
+    <div class="onglets" role="tablist" aria-label="Recettes">
+      <button type="button" role="tab" id="onglet-pendule" aria-controls="pendule">Le pendule</button>
+      <button type="button" role="tab" id="onglet-dessin" aria-controls="dessin">Le dessin</button>
+      <button type="button" role="tab" id="onglet-article" aria-controls="article">L’article</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="pendule" role="tabpanel" aria-labelledby="onglet-pendule" tabindex="0">
+      <div class="scene">
+        <canvas class="cadre" id="toile" role="img" aria-label="Un pendule qui se balance"></canvas>
+        <div id="instrument"></div>
+      </div>
+      <p class="commandes">
+        <button type="button" id="marche">Pause</button>
+        <label>Longueur du fil <input type="range" id="longueur" min="50" max="300" step="10"></label>
+        <output id="longueur-lue" for="longueur"></output>
+      </p>
+      <p>Le <span data-mot="pendule">pendule</span> met <strong id="periode"></strong> pour un aller et retour : sa
+        <span data-mot="période">période</span> ne dépend que de la longueur du fil, tant qu’il se balance peu.</p>
+      <p class="discret">Images calculées : <span id="images"></span>. Ce nombre s’arrête sur « Pause » et dans l’autre onglet.</p>
+    </section>
+
+    <section id="dessin" role="tabpanel" aria-labelledby="onglet-dessin">
+      <h2>La même graine, le même paysage</h2>
+      <canvas class="cadre" id="paysage" role="img" aria-label="Des montagnes sous un ciel étoilé, tirées de la graine"></canvas>
+      <p class="commandes">
+        <label><span data-mot="graine">Graine</span> <input type="number" id="graine" min="0" max="9999" step="1"></label>
+        <button type="button" id="autre-graine">Au hasard</button>
+      </p>
+      <p>Notez un numéro, changez-en, revenez-y : l’image est la même, à l’étoile près. Rien n’est enregistré, tout est recalculé.</p>
+
+      <h2>Une aiguille qui a du poids</h2>
+      <div class="scene">
+        <div id="ressort"></div>
+        <p><label for="demande">Vitesse demandée</label> <input type="range" id="demande" min="0" max="100" step="1"><br>
+          L’aiguille ne suit pas un horaire : un ressort la tire, un frein la retient. Changez d’avis en route, elle ne saute pas.</p>
+      </div>
+
+      <h2>D’une couleur à l’autre</h2>
+      <canvas class="cadre" id="couleurs" role="img" aria-label="Deux dégradés de sept cases entre les couleurs choisies : en haut par leurs numéros, en bas par Oklab"></canvas>
+      <p class="commandes">
+        <label>De <input type="color" id="couleur-de"></label>
+        <label>à <input type="color" id="couleur-a"></label>
+      </p>
+      <p>En haut, on mélange les numéros : la clarté plonge au milieu, puis remonte. En bas, on passe par
+        <span data-mot="Oklab">Oklab</span> : elle avance d’un pas régulier. Le nombre est le contraste de l’encre choisie ; il
+        en faut 4,5 pour un texte.</p>
+    </section>
+
+    <section id="article" role="tabpanel" aria-labelledby="onglet-article">
+      <div class="colonnes">
+        <div id="place-du-sommaire"></div>
+        <article>
+          <section id="mesurer">
+            <h2>Mesurer le temps</h2>
+            <p>Avant le <span data-mot="pendule">pendule</span>, une horloge se trompait d’un quart d’heure par jour. Après lui,
+              de moins d’une minute : le même geste, toujours aussi long, fait un compteur bien meilleur qu’un ressort qui
+              fatigue.</p>
+            <p>On le lance, il va, il revient. Chaque aller et retour dure autant que le précédent, même quand le balancement
+              diminue. C’est cette régularité qu’on compte.</p>
+          </section>
+          <section id="fil">
+            <h2>Seul le fil compte</h2>
+            <p>Une bille de plomb et une bille de bois, au bout du même fil, reviennent ensemble. La masse ne change rien ;
+              la longueur, si. Un fil quatre fois plus long double la <span data-mot="période">période</span>.</p>
+            <p>Un fil d’un mètre bat la seconde, presque exactement : une seconde pour aller, une seconde pour revenir.</p>
+          </section>
+          <section id="limite">
+            <h2>Une bonne approximation</h2>
+            <p>La règle vaut pour de petits balancements. Lâché de très haut, le pendule met plus longtemps : à quatre-vingt-dix
+              degrés, dix-huit pour cent de plus.</p>
+            <p>Le dessin de l’autre onglet calcule le vrai mouvement ; le cadran montre l’angle, image après image.</p>
+          </section>
+          <section id="terre">
+            <h2>Un instrument pour la Terre</h2>
+            <p>Le même fil bat un peu plus lentement au sommet d’une montagne, où la Terre attire un peu moins. Avec un pendule
+              et de la patience, on mesure la forme de la planète.</p>
+          </section>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

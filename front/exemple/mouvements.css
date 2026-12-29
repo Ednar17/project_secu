@@ -1,0 +1,119 @@
+/* La page de démonstration des mouvements : seulement ce qui l'entoure. Chaque vignette a sa feuille dans vignettes/. */
+@layer nervure.jetons, nervure.mouvements, nervure.demonstration;
+
+@layer nervure.demonstration {
+  html { scroll-padding-top: 6rem; }
+
+  body {
+    margin: 0;
+    background: var(--couleur-fond);
+    color: var(--couleur-encre);
+    font: var(--texte-corps) / var(--interligne-corps) var(--police-texte);
+  }
+
+  h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
+  h1 { font-size: var(--texte-titre-1); }
+  h2 { font-size: var(--texte-titre-2); }
+  h3 { font-size: var(--texte-titre-3); letter-spacing: -0.01em; }
+
+  button:not(.bouton) {
+    min-height: 2.75rem;
+    padding: var(--espace-2) var(--espace-4);
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-petit);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color var(--duree-toucher), border-color var(--duree-toucher), scale var(--duree-toucher);
+  }
+  button:not(.bouton):hover { border-color: var(--couleur-accent); }
+  button:not(.bouton):active { scale: calc(1 - 0.03 * var(--mouvement)); }
+  button:not(.bouton):disabled { color: var(--couleur-discret); cursor: default; }
+  button:not(.bouton)[aria-pressed='true'] { border-color: var(--couleur-accent); background: var(--couleur-accent); color: var(--couleur-sur-accent); }
+  :focus-visible { outline: 2px solid var(--couleur-accent); outline-offset: 3px; border-radius: var(--rayon-petit); }
+
+  .barre {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-2) var(--espace-4);
+    padding: var(--espace-3) max(var(--espace-4), (100% - 76rem) / 2);
+    border-bottom: 1px solid var(--couleur-trait);
+    background: var(--couleur-fond);
+  }
+  .barre > .barre-de-lecture { position: absolute; inset: auto 0 -2px; margin: 0; }
+  .marque { min-height: var(--cible); align-content: center; color: inherit; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
+  .reglages { display: flex; flex-wrap: wrap; gap: var(--espace-2); }
+
+  main { max-width: 76rem; margin-inline: auto; padding: 0 var(--espace-4) var(--espace-7); }
+
+  .ouverture {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--espace-6);
+    padding-block: var(--espace-7);
+  }
+  .chapeau { max-width: var(--largeur-lecture); margin-block: var(--espace-5); color: var(--couleur-discret); font-size: var(--texte-lecture); }
+  .ouverture .lien { color: var(--couleur-accent); }
+  #sommaire { display: flex; flex-wrap: wrap; gap: var(--espace-2); }
+  #sommaire a {
+    min-height: var(--cible);
+    align-content: center;
+    box-sizing: border-box;
+    display: block;
+    padding: var(--espace-2) var(--espace-3);
+    border-radius: var(--rayon-petit);
+    background: var(--couleur-surface);
+    color: inherit;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+  #sommaire a:hover { background: var(--couleur-accent); color: var(--couleur-sur-accent); }
+
+  /* Le seul grand geste de la page, 700 ms en tout. La feuille se dessine une fois, à l'arrivée : c'est .se-trace, de passages.css. */
+  .feuille { display: block; width: min(100%, 22rem); margin-inline: auto; overflow: visible; }
+  .feuille-limbe { fill: var(--couleur-surface); }
+  .feuille-nervure {
+    fill: none;
+    stroke: var(--couleur-accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    animation-duration: calc(500ms * var(--mouvement));
+  }
+  .feuille-nervure ~ .feuille-nervure { stroke-width: 2; animation-delay: calc(200ms * var(--mouvement)); }
+
+  .famille { padding-block: var(--espace-7) var(--espace-5); }
+  .famille-tete { max-width: 44rem; margin-bottom: var(--espace-5); }
+  .famille-tete p { margin-block: var(--espace-3) 0; color: var(--couleur-discret); font-size: var(--texte-lecture); }
+
+  .vignettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr)); gap: var(--espace-5); }
+  .vignette { display: flex; flex-direction: column; gap: var(--espace-4); min-width: 0; padding: var(--espace-5); border-radius: var(--rayon-grand); background: var(--couleur-surface); }
+  .vignette:target { outline: 2px solid var(--couleur-accent); }
+  .vignette-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-3); }
+  .vignette-tete button { flex: none; }
+  .vignette-phrase { margin: 0; color: var(--couleur-discret); }
+  .scene { container-type: inline-size; flex: 1; min-height: 14rem; padding: var(--espace-4); border-radius: var(--rayon-moyen); background: var(--couleur-fond); }
+
+  .vignette summary { min-height: 2.75rem; align-content: center; cursor: pointer; font-weight: 600; }
+  .panneau-contenu { margin: 0; padding-inline-start: 1.25rem; }
+
+  .tableau { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: start; }
+  th, td { padding: var(--espace-3) var(--espace-4) var(--espace-3) 0; border-bottom: 1px solid var(--couleur-trait); text-align: start; font-weight: 400; }
+  thead th { color: var(--couleur-discret); font-size: 0.9375rem; }
+  .sait { color: var(--couleur-accent); font-weight: 700; }
+  .ne-sait-pas { font-weight: 700; }
+
+  @media (width < 48rem) {
+    .ouverture { grid-template-columns: 1fr; padding-block: var(--espace-6); }
+    #feuille { display: none; }
+    .barre { position: static; }
+    html { scroll-padding-top: var(--espace-4); }
+  }
+}

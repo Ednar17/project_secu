@@ -1,0 +1,8 @@
+// attendu: T015 ligne 5
+// true n'est pas une condition : pour tout le monde, on ecrit always (et on est averti).
+table Journal {
+  id: Id
+  access read when true
+  access write when never
+  access delete when never
+}

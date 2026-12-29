@@ -1,0 +1,3 @@
+// attendu: OK
+// Banc d'essai : sans borne, le seul controle est celui du depassement de `+`.
+route GET /plus_un (n: Int) -> Int { return n + 1 }

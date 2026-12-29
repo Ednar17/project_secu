@@ -1,0 +1,9 @@
+// attendu: T001 ligne 5
+// Texte n'est pas un type du langage (c'est Text).
+table Journal {
+  id: Id
+  ligne: Texte<1..500>
+  access read when never
+  access write when never
+  access delete when never
+}

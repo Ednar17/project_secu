@@ -1,0 +1,12 @@
+// attendu: T009 ligne 10
+// `connected` veut dire qu'un utilisateur est connecte : une ligne de la table `User`, qui manque ici.
+table Note {
+  id: Id
+  public: Bool
+  access read when public
+  access write when never
+  access delete when never
+}
+route GET /notes connected -> List<Note> {
+  return Note.all()
+}

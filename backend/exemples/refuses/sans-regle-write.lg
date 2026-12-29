@@ -1,0 +1,8 @@
+// attendu: S001 ligne 3
+// Une table sans regle d'ecriture.
+table Journal {
+  id: Id
+  ligne: Text<1..500>
+  access read when never
+  access delete when never
+}

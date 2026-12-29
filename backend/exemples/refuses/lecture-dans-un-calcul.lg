@@ -1,0 +1,12 @@
+// attendu: X001 ligne 11
+// La lecture d'une table est le corps entier de sa route (`return Note.all()`) : elle ne se combine pas dans un calcul.
+table Note {
+  id: Id
+  public: Bool
+  access read when public
+  access write when never
+  access delete when never
+}
+route GET /notes -> Int {
+  return Note.all() + 1
+}

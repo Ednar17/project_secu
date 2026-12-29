@@ -1,0 +1,5 @@
+// attendu: X001 ligne 3
+// Un chemin est fixe dans cette etape : pas de parametre de chemin.
+route GET /notes/:id -> Int {
+  return 1
+}

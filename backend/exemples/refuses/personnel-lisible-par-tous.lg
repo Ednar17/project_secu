@@ -1,0 +1,10 @@
+// attendu: S010 ligne 7
+// Les regles choisissent des lignes, pas des colonnes : ici l'adresse serait lisible sans etre connecte.
+table User {
+  id: Id
+  email: Email personal
+  visible: Bool
+  access read when visible or id == me
+  access write when id == me
+  access delete when never
+}

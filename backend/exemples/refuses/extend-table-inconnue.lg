@@ -1,0 +1,11 @@
+// attendu: T012 ligne 9
+// extend ne complete qu'une table declaree.
+table Journal {
+  id: Id
+  access read when never
+  access write when never
+  access delete when never
+}
+extend Carnet {
+  access read when never
+}

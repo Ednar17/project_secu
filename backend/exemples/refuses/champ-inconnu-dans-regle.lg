@@ -1,0 +1,9 @@
+// attendu: T006 ligne 6
+// La regle parle d'un champ que la table n'a pas.
+table Journal {
+  id: Id
+  visible: Bool
+  access read when publique
+  access write when never
+  access delete when never
+}

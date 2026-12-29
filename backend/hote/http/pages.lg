@@ -1,0 +1,63 @@
+// attendu: OK
+// Ce que EssaisPages.java lit page par page, sans base (hote\http\http.ps1). Chaque type de colonne qu'une ligne peut
+// avoir, un champ Secret (jamais lu), deux tables paginees, et la table des comptes, qui a une route et ne l'est jamais.
+type Password = Text<15..200>
+
+table User {
+  id: Id
+  email: Email personal
+  password: Secret<Password>
+
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+badge {
+  table: User
+  login: email
+  secret: password
+  session: 12 h
+  idle: 15 min
+  attempts: 5 per minute
+}
+
+table Note {
+  id: Id
+  titre: Text<1..200>
+  corps: Text<0..20_000>
+  auteur: Ref<User>
+  n: Int
+  petit: Int<-5..1000>
+  publique: Bool
+  code: Secret<Password>
+
+  access read when publique or auteur == me
+  access write when auteur == me
+  access delete when auteur == me
+}
+
+table Etiquette {
+  nom: Text<1..30>
+  id: Id
+
+  access read when always
+  access write when never
+  access delete when never
+}
+
+route GET /notes connected -> List<Note> {
+  return Note.all()
+}
+
+route GET /encore connected -> List<Note> {
+  return Note.all()
+}
+
+route GET /etiquettes connected -> List<Etiquette> {
+  return Etiquette.all()
+}
+
+route GET /comptes connected -> List<User> {
+  return User.all()
+}

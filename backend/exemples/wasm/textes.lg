@@ -1,0 +1,4 @@
+// attendu: OK
+// Banc d'essai : un texte rendu borne (le resultat est controle a la sortie), et deux textes recus.
+route GET /court (t: Text<0..200>) -> Text<1..10> { return t }
+route GET /second (a: Text<1..5>, b: Text<0..3>) -> Text { return b }

@@ -1,0 +1,2776 @@
+/* La feuille du site. Un noir chaud ou un clair franc, une seule couleur vive, de grandes questions, et une règle de 0 à 100.
+
+   Les couleurs, les espaces, les sept tailles de texte et les durées viennent des jetons du noyau (mouvements/jetons.css, chargée avant) :
+   cette feuille ne les redéfinit pas, elle les emploie. Pas de police, d'image ni d'adresse extérieure, sauf le logo que TMDB demande.
+
+   Quatre règles, essayées par tests/style.test.js et tests/mouvement.test.js :
+   - la feuille dessine l'état final ; un mouvement ne fait qu'y mener, et sa durée tombe à zéro quand on n'en veut pas ;
+   - ce qui se touche fait au moins 44 px (--cible), un lien dans une phrase compris ;
+   - une couleur n'est jamais seule à dire quelque chose : une erreur a une phrase et un bord épais ;
+   - la profondeur vient de la surface : ni ombre portée, ni halo, ni dégradé. */
+
+@property --part {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Les couleurs d'une œuvre, tirées de son titre (teinte-N). L'affiche garde les siennes dans les deux thèmes ; la bande de sa
+   fiche est de sa teinte, profonde le soir et pâle le jour, pour que les textes s'y lisent. */
+.couleurs-oeuvre {
+  --bande: light-dark(oklch(0.93 0.03 var(--teinte)), oklch(0.26 0.05 var(--teinte)));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable;
+  scroll-padding-top: calc(var(--entete) + 1rem);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+
+  --entete: 4rem;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: clip;
+  background: var(--couleur-fond);
+  color: var(--couleur-encre);
+  font-family: var(--police-texte);
+  font-size: var(--texte-corps);
+  line-height: var(--interligne-corps);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: var(--texte-titre-1);
+}
+
+h2 {
+  font-size: var(--texte-titre-2);
+}
+
+h3 {
+  font-size: var(--texte-titre-3);
+}
+
+h1:focus,
+h2:focus,
+h3:focus {
+  outline: none;
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  padding: 0;
+  list-style: none;
+}
+
+/* Dans la première couche du noyau : ses boutons et ses champs, rangés dans la suivante, gardent leurs couleurs. */
+@layer nervure.jetons {
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    color: inherit;
+    font: inherit;
+  }
+}
+
+a {
+  text-decoration-color: var(--couleur-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend,
+label {
+  padding: 0;
+  font-weight: 600;
+}
+
+/* Une valeur que la liste blanche a refusée (dom.js) : l'élément reste, cerné, pour que cela se voie. */
+[data-refusee] {
+  outline: 3px dashed var(--couleur-danger);
+}
+
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.aide {
+  max-width: var(--largeur-lecture);
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.chapeau {
+  max-width: var(--largeur-lecture);
+  color: var(--couleur-discret);
+  font-size: var(--texte-lecture);
+}
+
+/* Un lien seul sur sa ligne se vise au doigt ; dans une phrase, c'est la classe `lien` du noyau. */
+.lien-seul {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   L'en-tête et le pied */
+
+.evitement {
+  position: absolute;
+  z-index: 3;
+  padding: var(--espace-3) var(--espace-4);
+  background: var(--couleur-encre);
+  color: var(--couleur-fond);
+  translate: 0 -120%;
+}
+
+.evitement:focus {
+  translate: 0 0;
+}
+
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--couleur-trait);
+  background: var(--couleur-fond);
+}
+
+.entete-interieur {
+  display: flex;
+  align-items: center;
+  gap: 0 var(--espace-6);
+  max-width: var(--largeur-page);
+  min-height: var(--entete);
+  margin: 0 auto;
+  padding: 0 var(--marge-page);
+}
+
+/* La page demandée tarde : un trait sous l'en-tête, et le mot, posé par-dessus la page sans rien déplacer. */
+.attente {
+  position: fixed;
+  z-index: 3;
+  inset: auto auto var(--espace-5) 50%;
+  padding: var(--espace-2) var(--espace-4);
+  border: 1px solid var(--couleur-bord);
+  border-radius: var(--rayon-petit);
+  background: var(--couleur-surface-haute);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.attente:empty {
+  display: none;
+}
+
+.entete-attend {
+  border-bottom-color: var(--couleur-accent);
+}
+
+.marque {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  font: var(--graisse-titre) var(--texte-titre-3) / 1 var(--police-titre);
+  text-decoration: none;
+}
+
+.navigation ul {
+  display: flex;
+  gap: 0 var(--espace-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navigation a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--cible);
+  min-height: var(--entete);
+  color: var(--couleur-discret);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navigation a:hover,
+.navigation a[aria-current] {
+  color: var(--couleur-encre);
+}
+
+/* Où l'on est : un trait, qui glisse d'un lien à l'autre pendant qu'une page devient l'autre. */
+.navigation a[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--couleur-accent);
+  view-transition-name: lien-actif;
+}
+
+.bouton-theme {
+  min-height: var(--cible);
+  margin-left: auto;
+  padding: 0 var(--espace-2);
+  border: 0;
+  background: none;
+  color: var(--couleur-discret);
+  cursor: pointer;
+}
+
+.bouton-theme:hover {
+  color: var(--couleur-encre);
+}
+
+.bouton-theme-texte {
+  white-space: nowrap;
+}
+
+/* Sur un écran bas (à 200 % de zoom) ou étroit, l'en-tête ne colle plus : il prendrait trop de place. */
+@media (max-height: 32rem), (max-width: 49rem) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+
+  .entete {
+    position: static;
+  }
+}
+
+/* Un peu juste, avec le lien du compte : les liens se rapprochent plutôt que de se couper. */
+@media (max-width: 60rem) {
+  .entete-interieur,
+  .navigation ul {
+    gap: 0 var(--espace-4);
+  }
+}
+
+/* Étroit, il passe sur deux lignes : la marque et le thème, puis la navigation. */
+@media (max-width: 49rem) {
+  .entete-interieur {
+    flex-wrap: wrap;
+    padding-top: var(--espace-1);
+  }
+
+  .navigation {
+    order: 1;
+    width: 100%;
+    font-size: var(--texte-note);
+  }
+
+  .navigation ul {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--espace-3);
+  }
+
+  .navigation a {
+    min-height: var(--cible);
+  }
+}
+
+.bandeau {
+  width: 100%;
+  padding: var(--espace-3) max(var(--marge-page), (100% - var(--largeur-page)) / 2 + var(--marge-page));
+  border-bottom: 1px solid var(--couleur-trait);
+  background: var(--couleur-surface-haute);
+  font-size: var(--texte-note);
+}
+
+.vue {
+  flex: 1;
+  width: 100%;
+  max-width: var(--largeur-page);
+  margin: 0 auto;
+  padding: 0 var(--marge-page) var(--espace-8);
+}
+
+.vue:focus {
+  outline: none;
+}
+
+.pied {
+  display: grid;
+  gap: var(--espace-3);
+  width: 100%;
+  padding: var(--espace-6) max(var(--marge-page), (100% - var(--largeur-page)) / 2 + var(--marge-page));
+  border-top: 1px solid var(--couleur-trait);
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.pied p {
+  max-width: 46rem;
+}
+
+.pied-liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+.marque-etiquette::before {
+  content: "Le nom affiché en haut est un ";
+}
+
+.marque-etiquette::after {
+  content: ".";
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Attendre, ne rien trouver, se tromper */
+
+/* Le pied de page commence sous l'écran : quand la page arrive, rien de visible ne bouge. */
+.chargement {
+  min-height: 100vh;
+  padding-top: var(--espace-6);
+}
+
+/* La forme d'une carte ; le noyau la dessine après une seconde d'attente, pas avant. */
+.squelette-affiche {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--rayon-petit);
+  background: var(--couleur-surface-haute);
+}
+
+.squelette-ligne {
+  display: block;
+}
+
+/* Pendant qu'une liste se refait, l'ancienne reste là, un peu éteinte. */
+.resultats-en-cours {
+  opacity: 0.5;
+}
+
+.salle-vide {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+  padding: var(--espace-6) 0;
+}
+
+.salle-vide-titre {
+  font: var(--graisse-titre) var(--texte-titre-2) / var(--interligne-titre) var(--police-titre);
+}
+
+.salle-vide-sorties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+
+.panne,
+.introuvable {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-5);
+  padding-top: var(--espace-7);
+}
+
+.avertissement,
+.annonce,
+.brouillon {
+  margin: var(--espace-5) 0;
+  padding: var(--espace-4);
+  border-left: 2px solid var(--couleur-bord);
+  background: var(--couleur-surface-haute);
+}
+
+.brouillon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  margin: 0;
+}
+
+/* Une erreur : sur le thème clair, le rouge ressemble à la couleur du site. C'est la phrase et le bord épais qui la disent. */
+.erreurs {
+  padding: var(--espace-4);
+  border: 3px solid var(--couleur-danger);
+  border-radius: var(--rayon-petit);
+}
+
+.erreurs:empty {
+  display: none;
+}
+
+.erreur-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--couleur-danger);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.erreur-champ {
+  color: var(--couleur-danger);
+  font-size: var(--texte-note);
+  font-weight: 600;
+}
+
+.erreur-champ:empty {
+  display: none;
+}
+
+[aria-invalid="true"] {
+  border: 3px solid var(--couleur-danger);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Les commandes. Le bouton et le champ sont ceux du noyau (mouvements/elements.css) ; ici, ce que le site ajoute. */
+
+.bouton-secondaire {
+  background: transparent;
+}
+
+.bouton-danger {
+  border: 2px solid var(--couleur-danger);
+  background: transparent;
+  color: var(--couleur-danger);
+}
+
+.champ {
+  align-content: start;
+  min-width: 0;
+}
+
+.champ > select {
+  width: 100%;
+  min-width: 0;
+}
+
+.champ-recherche {
+  width: min(100%, 26rem);
+}
+
+.champ-case {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible);
+}
+
+.champ-case input {
+  flex: none;
+  width: 1.5rem;
+  min-height: 1.5rem;
+  margin: 0;
+  accent-color: var(--couleur-accent);
+}
+
+.champ-case label {
+  display: flex;
+  align-items: center;
+  min-height: var(--cible);
+  font-weight: 400;
+}
+
+.annees {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.annees input,
+.formulaire textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--cible);
+  padding: var(--espace-2) var(--espace-3);
+  border: 1px solid var(--couleur-bord);
+  border-radius: var(--rayon-petit);
+  background: var(--couleur-surface);
+}
+
+.annees input {
+  max-width: 7rem;
+}
+
+.annees input[aria-invalid="true"],
+.formulaire textarea[aria-invalid="true"] {
+  border: 3px solid var(--couleur-danger);
+}
+
+/* Un choix : un vrai bouton radio, transparent, qui couvre son étiquette. Le focus fait donc défiler jusqu'à elle, et un doigt qui
+   explore l'écran avec un lecteur d'écran l'y trouve. */
+.choix {
+  position: relative;
+  display: grid;
+}
+
+.choix input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choix label {
+  display: grid;
+  place-items: center;
+  min-width: var(--cible);
+  min-height: var(--cible);
+  padding: 0 var(--espace-3);
+  border: 1px solid var(--couleur-bord);
+  border-radius: var(--rayon-petit);
+  font-weight: 400;
+}
+
+.choix input:checked + label {
+  border-color: var(--couleur-encre);
+  background: var(--couleur-encre);
+  color: var(--couleur-fond);
+  font-weight: 600;
+}
+
+.choix input:focus-visible + label {
+  outline: 2px solid var(--couleur-accent);
+  outline-offset: 2px;
+}
+
+.pastilles-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+
+.pastille::first-letter {
+  text-transform: uppercase;
+}
+
+.pastilles legend {
+  margin-bottom: var(--espace-2);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   L'affiche : le cadre d'une scène dessinée (scenes.css). Rien n'y est écrit. */
+
+.affiche {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: clip;
+  border-radius: var(--rayon-petit);
+  container-type: inline-size;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Les cartes : l'affiche, et dessous ce qu'elle ne dit pas */
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--espace-6) var(--espace-5);
+}
+
+.carte {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-3);
+  padding: 0;
+  border: 0;
+  border-radius: var(--rayon-petit);
+  background: none;
+  color: inherit;
+  text-decoration: none;
+}
+
+.carte-corps {
+  display: grid;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+
+.carte-titre {
+  overflow: hidden;
+  font: var(--graisse-titre) var(--texte-titre-3) / 1.15 var(--police-titre);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.carte-original,
+.carte-meta,
+.carte-mention,
+.carte-rang {
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+  overflow-wrap: anywhere;
+}
+
+.carte-note {
+  font-size: var(--texte-note);
+}
+
+.carte-note-vide {
+  color: var(--couleur-discret);
+}
+
+.note-nombre {
+  margin-right: 0.2em;
+  font: var(--graisse-titre) var(--texte-titre-3) / 1.2 var(--police-chiffre);
+}
+
+/* Une note qui tient à peu de critiques : soulignée en pointillé, et le mot est écrit à côté. */
+.note-provisoire {
+  border-bottom: 2px dotted var(--couleur-bord);
+}
+
+.carte-note-nombre,
+.carte-note-provisoire {
+  color: var(--couleur-discret);
+}
+
+.carte-note-provisoire::before {
+  content: ", ";
+}
+
+.carte-rang-signe,
+.carte-rang-ex-aequo {
+  font-weight: 400;
+}
+
+/* Au survol et au clavier, la scène s'approche (scenes.css), l'affiche reste en place ; un contour le dit aussi sans mouvement. */
+:is(.carte, .duel-carte):is(:hover, :focus-visible) .affiche {
+  outline: 2px solid var(--couleur-encre);
+  outline-offset: 2px;
+}
+
+@media (max-width: 36rem) {
+  .grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espace-5) var(--espace-4);
+  }
+}
+
+/* Les rangées : la liste défile de côté, au doigt, au clavier ou par ses deux boutons. */
+.rangee {
+  display: grid;
+  gap: var(--espace-3);
+  margin-top: var(--espace-8);
+}
+
+.rangee-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-4);
+}
+
+.rangee-compte {
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.rangee-suite {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+.rangee-boutons {
+  display: flex;
+  gap: var(--espace-2);
+  margin-left: auto;
+}
+
+.rangee-bouton {
+  width: var(--cible);
+  height: var(--cible);
+  border: 1px solid var(--couleur-bord);
+  border-radius: var(--rayon-petit);
+  background: none;
+  font-size: var(--texte-titre-3);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rangee-bouton:hover {
+  background: var(--couleur-surface-haute);
+}
+
+.rangee-liste {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(9rem, 38vw, 12rem);
+  gap: var(--espace-4);
+  margin: 0 calc(-1 * var(--espace-2));
+  padding: var(--espace-2) !important;
+  overflow-x: auto;
+  scroll-padding: var(--espace-2);
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--couleur-bord) transparent;
+}
+
+.rangee-liste > li {
+  scroll-snap-align: start;
+}
+
+/* Au doigt, la rangée défile d'elle-même, et sa dernière carte est coupée : cela se voit sans bouton. */
+@media (max-width: 49rem) {
+  .rangee-boutons {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   La règle : une ligne de 0 à 100, un point par source, un trait à la moyenne. Jamais coupée : une note de 90 se lit loin de 0. */
+
+.echelle {
+  padding: 1.75rem var(--espace-2) 0;
+  cursor: pointer;
+}
+
+/* --moyenne garde la part de la piste : chaque point a la sienne, et sait ainsi d'où il part. */
+.echelle-piste {
+  --moyenne: var(--part);
+
+  position: relative;
+  display: block;
+  height: var(--cible);
+  container-type: inline-size;
+}
+
+.echelle-piste::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 2px;
+  background: var(--couleur-bord);
+}
+
+/* Une seule valeur : pas de moyenne à montrer. */
+.echelle-seule .echelle-moyenne {
+  display: none;
+}
+
+.echelle-moyenne {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--part) * 100%);
+  width: 4px;
+  margin-left: -2px;
+  background: var(--couleur-accent);
+}
+
+.echelle-point {
+  position: absolute;
+  top: calc(50% - 0.5rem);
+  left: calc(var(--part) * 100%);
+  width: 1rem;
+  height: 1rem;
+  margin-left: -0.5rem;
+  border-radius: 50%;
+  background: var(--couleur-encre);
+  box-shadow: 0 0 0 2px var(--bande, var(--couleur-fond));
+  transition: scale var(--duree-toucher) var(--courbe-entree);
+}
+
+.echelle-point.est-vise {
+  z-index: 1;
+  scale: 1.5;
+}
+
+/* L'étiquette se décale de sa propre part : à 0 elle part du bord gauche, à 100 elle finit au bord droit. */
+.echelle-etiquette {
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--part) * 100%);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  translate: calc(var(--part) * -100%) 0;
+}
+
+.echelle-bouts {
+  display: flex;
+  justify-content: space-between;
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-4) var(--espace-5);
+}
+
+.verdict-texte {
+  display: grid;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+
+.note-principale {
+  flex: none;
+}
+
+.note-valeur {
+  font: var(--graisse-chiffre) var(--texte-chiffre) / 0.9 var(--police-chiffre);
+}
+
+.note-sur {
+  color: var(--couleur-discret);
+}
+
+.accord-mot {
+  font: var(--graisse-titre) var(--texte-titre-3) / 1.2 var(--police-titre);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   L'accueil : une question, un champ, un exemple */
+
+.une {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--espace-5) var(--espace-7);
+  align-items: center;
+  padding-top: var(--espace-6);
+}
+
+.une-texte {
+  display: grid;
+  gap: var(--espace-5);
+  align-content: center;
+}
+
+/* Un seul objet : le champ, et son bouton dedans. */
+.une-recherche {
+  display: flex;
+  gap: var(--espace-2);
+  max-width: 38rem;
+  padding: var(--espace-2);
+  border: 1px solid var(--couleur-bord);
+  border-radius: var(--rayon-moyen);
+  background: var(--couleur-surface);
+}
+
+.une-recherche input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--cible);
+  padding: 0 var(--espace-3);
+  border: 0;
+  background: none;
+  font-size: var(--texte-lecture);
+}
+
+.une-recherche input:focus {
+  outline: none;
+}
+
+.une-recherche:focus-within {
+  outline: 2px solid var(--couleur-accent);
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--couleur-discret);
+  opacity: 1;
+}
+
+.une-compte {
+  max-width: 34rem;
+  color: var(--couleur-discret);
+}
+
+.une-affiche {
+  justify-self: center;
+  width: min(100%, 15rem);
+}
+
+.une-verdict {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--espace-2);
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--couleur-trait);
+}
+
+.une-exemple {
+  color: var(--couleur-discret);
+  font-size: var(--texte-corps);
+}
+
+.une-exemple span {
+  display: block;
+  font-weight: 400;
+}
+
+.une-exemple a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+/* La une de la démonstration : l'œuvre la mieux notée, et ce qu'on en dit. */
+.une-demonstration {
+  align-items: start;
+}
+
+.une-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+
+.a-l-affiche {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  gap: var(--espace-5);
+}
+
+.a-l-affiche-texte {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-2);
+}
+
+.a-l-affiche-titre {
+  font-size: var(--texte-titre-3);
+}
+
+.a-l-affiche-titre a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+.a-l-affiche-signature,
+.a-l-affiche-nombre {
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+@media (max-width: 49rem) {
+  .une {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espace-5);
+    padding-top: var(--espace-5);
+  }
+
+  /* L'exemple tient sur une ligne : la petite affiche, puis la note ; la règle dessous, sans défiler. */
+  .une:has(> .une-verdict) {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: var(--espace-4);
+  }
+
+  .une-texte,
+  .une-verdict > .echelle {
+    grid-column: 1 / -1;
+  }
+
+  .une-affiche {
+    justify-self: start;
+    width: 5rem;
+  }
+
+  .une-verdict {
+    display: contents;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Les listes : une phrase que l'on règle, puis les œuvres sur toute la largeur */
+
+.catalogue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  padding-top: var(--espace-6);
+}
+
+.catalogue-haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--espace-4) var(--espace-6);
+}
+
+.catalogue-recherche {
+  display: grid;
+  flex: 0 1 26rem;
+  gap: var(--espace-2);
+}
+
+.reglages-barre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+
+.reglages-bouton {
+  min-width: var(--cible);
+  min-height: var(--cible);
+  padding: 0 var(--espace-3);
+  border: 1px solid var(--couleur-bord);
+  border-radius: var(--rayon-petit);
+  background: none;
+  cursor: pointer;
+}
+
+.reglages-bouton:hover,
+.reglages-bouton[aria-expanded="true"] {
+  background: var(--couleur-surface-haute);
+}
+
+/* Ouvert ou fermé : une pointe le dit à l'œil, aria-expanded aux lecteurs d'écran. */
+.reglages-bouton::after {
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin: 0 0 0.2em 0.5em;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+.reglages-bouton[aria-expanded="true"]::after {
+  margin-bottom: 0;
+  rotate: -135deg;
+}
+
+.reglages-panneau {
+  margin-top: var(--espace-3);
+  padding: var(--espace-5);
+  border-radius: var(--rayon-moyen);
+  background: var(--couleur-surface-haute);
+}
+
+.reglages-champs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espace-4) var(--espace-6);
+}
+
+.pastilles + .reglages-champs {
+  margin-top: var(--espace-5);
+}
+
+.catalogue-oeuvres {
+  min-width: 0;
+}
+
+.compte-resultats {
+  font-weight: 600;
+}
+
+.recherche-dite:empty,
+.tri-regle:empty,
+.filtres-actifs:empty,
+.critiques-ordre:empty,
+.critiques-retour:empty {
+  display: none;
+}
+
+.filtres-actifs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+  margin-top: var(--espace-3);
+}
+
+.filtre-actif,
+.filtres-tout-retirer {
+  min-height: var(--cible);
+  padding: 0 var(--espace-3);
+  border: 1px solid var(--couleur-bord);
+  border-radius: var(--rayon-petit);
+  background: none;
+  cursor: pointer;
+}
+
+/* La croix est pour l'œil ; le nom du bouton dit ce qu'il fait. */
+.filtre-actif::after {
+  content: "×" / "";
+  margin-left: var(--espace-2);
+}
+
+.filtres-tout-retirer {
+  border-color: transparent;
+  text-decoration: underline;
+}
+
+.resultats {
+  margin-top: var(--espace-5);
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-3);
+  margin-top: var(--espace-7);
+}
+
+.pages-numeros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-1);
+}
+
+.page {
+  display: grid;
+  place-items: center;
+  min-width: var(--cible);
+  min-height: var(--cible);
+  padding: 0 var(--espace-2);
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+}
+
+.page:hover {
+  background: var(--couleur-surface-haute);
+}
+
+.page-ici {
+  border-bottom-color: var(--couleur-accent);
+  font-weight: 600;
+}
+
+.pages-saut {
+  color: var(--couleur-discret);
+}
+
+/* Le catalogue de la démonstration : ses filtres à côté, ou à la demande sur un petit écran. */
+.catalogue-corps {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: var(--espace-6);
+  align-items: start;
+}
+
+.filtres {
+  display: grid;
+  gap: var(--espace-5);
+}
+
+.filtres-bascule,
+.filtres-voir {
+  display: none;
+}
+
+.resultats-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--espace-4);
+}
+
+.tri-regle {
+  margin-top: var(--espace-3);
+}
+
+@media (max-width: 56rem) {
+  .catalogue-corps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espace-4);
+  }
+
+  .filtres-bascule,
+  .filtres-voir {
+    display: inline-flex;
+    justify-self: start;
+  }
+
+  .filtres:not(.filtres-ouverts) {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   La fiche : une bande de la teinte de l'œuvre, bord à bord, avec sa note et sa règle ; le détail dessous */
+
+.fiche-tete {
+  display: grid;
+  grid-template-columns: minmax(8rem, 15rem) minmax(0, 1fr);
+  gap: var(--espace-4) var(--espace-6);
+  padding-bottom: var(--espace-6);
+  background: var(--bande);
+  box-shadow: 0 0 0 100vmax var(--bande);
+  clip-path: inset(0 -100vmax);
+}
+
+.fil {
+  grid-column: 1 / -1;
+  padding-top: var(--espace-3);
+}
+
+.fiche-infos {
+  display: grid;
+  gap: var(--espace-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.fiche-original {
+  font-size: var(--texte-lecture);
+}
+
+.fiche-surtitre,
+.fiche-sous-titre {
+  max-width: var(--largeur-lecture);
+}
+
+.fiche-note {
+  display: grid;
+  gap: var(--espace-3);
+  align-content: start;
+}
+
+/* La synthèse des avis, sous la note : serrée contre elle, avec un titre de bloc. */
+.fiche-note > .face-a-face {
+  margin-top: 0;
+}
+
+.fiche-note > .face-a-face h2 {
+  font-size: var(--texte-titre-3);
+}
+
+/* La synthèse par IA se voit d'emblée, et se distingue de ce que les gens écrivent. */
+.synthese-ia {
+  gap: var(--espace-3);
+  padding-left: var(--espace-4);
+  border-left: 2px solid var(--couleur-accent);
+}
+
+/* L'affiche tient toute la hauteur ; à côté, le titre, puis la note et sa règle. */
+.fiche-affiche {
+  grid-row: span 2;
+}
+
+.fiche-gestes,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+
+.fiche-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espace-3);
+}
+
+.resume {
+  max-width: var(--largeur-lecture);
+  font-size: var(--texte-lecture);
+  line-height: var(--interligne-lecture);
+}
+
+.fiche-colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--espace-6) var(--espace-7);
+  align-items: start;
+}
+
+.fiche-cote {
+  display: grid;
+  gap: var(--espace-6);
+}
+
+.fiche-colonnes > .fiche-cote:only-child {
+  grid-column: 1 / -1;
+}
+
+/* Sur un téléphone, l'affiche reste petite, à gauche ; le titre et la note tiennent sur le premier écran. */
+@media (max-width: 49rem) {
+  .fiche-tete {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--espace-4);
+    padding-bottom: var(--espace-5);
+  }
+
+  .fiche-affiche {
+    grid-row: auto;
+  }
+
+  .fiche-note {
+    grid-column: 1 / -1;
+  }
+
+  .fiche-infos .titre-vue {
+    font-size: var(--texte-titre-2);
+  }
+
+  .fiche-colonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.faits {
+  display: grid;
+  grid-template-columns: minmax(6rem, auto) minmax(0, 1fr);
+  gap: var(--espace-2) var(--espace-5);
+}
+
+.faits dt {
+  color: var(--couleur-discret);
+}
+
+.transcription {
+  color: var(--couleur-discret);
+}
+
+/* Un bloc : un filet au-dessus, pas de boîte. */
+.bloc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+  align-content: start;
+  margin-top: var(--espace-6);
+  padding-top: var(--espace-5);
+  border-top: 1px solid var(--couleur-trait);
+}
+
+.fiche-cote > .bloc + .bloc {
+  margin-top: 0;
+}
+
+.fiche-colonnes > .bloc,
+.fiche-cote > .bloc:first-child {
+  border-top: 0;
+}
+
+.bloc h2 {
+  font-size: var(--texte-titre-3);
+}
+
+.bloc p {
+  max-width: 44rem;
+}
+
+.accueil-critique > p {
+  overflow-wrap: anywhere;
+}
+
+.sources {
+  display: grid;
+}
+
+.source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--espace-4);
+  align-items: baseline;
+  min-height: var(--cible);
+  padding: var(--espace-3) var(--espace-2);
+  border-bottom: 1px solid var(--couleur-trait);
+}
+
+.source.est-vise {
+  background: var(--couleur-surface-haute);
+  box-shadow: inset 3px 0 0 var(--couleur-encre);
+}
+
+.source-nom {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.source-valeur {
+  font: var(--graisse-titre) var(--texte-titre-3) / 1.2 var(--police-chiffre);
+  text-align: right;
+}
+
+.source-sur {
+  color: var(--couleur-discret);
+  font: 400 var(--texte-note) / 1 var(--police-interface);
+}
+
+.source-detail {
+  grid-column: 1 / -1;
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.sources-autres {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+/* Ce que sa source interdit de mêler à une moyenne se range à part. */
+.sources-a-part {
+  padding-left: var(--espace-4);
+  border-left: 2px solid var(--couleur-bord);
+}
+
+.calcul,
+.formule {
+  padding: var(--espace-4);
+  border-radius: var(--rayon-petit);
+  background: var(--couleur-surface-haute);
+  font-size: var(--texte-lecture);
+  overflow-wrap: anywhere;
+}
+
+.chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-4) var(--espace-6);
+}
+
+.chiffre {
+  display: grid;
+}
+
+.chiffre dt {
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.chiffre dd {
+  font: var(--graisse-titre) var(--texte-titre-2) / 1.1 var(--police-chiffre);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   La démonstration : la note du site et ses raisons */
+
+.fiche-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0 var(--espace-7);
+}
+
+.fiabilite {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  font-weight: 600;
+}
+
+/* Trois témoins, un, deux ou trois pleins ; le mot est écrit à côté. */
+.temoins {
+  display: inline-flex;
+  gap: var(--espace-1);
+}
+
+.temoin {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--couleur-bord);
+  border-radius: 50%;
+}
+
+.temoin-allume {
+  border-color: var(--couleur-encre);
+  background: var(--couleur-encre);
+}
+
+.legende-fiabilite,
+.pourquoi-texte {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.fourchette {
+  color: var(--couleur-discret);
+}
+
+.fourchette strong {
+  color: var(--couleur-encre);
+}
+
+.barre,
+.balance-fleau,
+.jauge {
+  display: block;
+  min-width: 0;
+  height: 0.5rem;
+  background: var(--couleur-trait);
+}
+
+.barre-remplissage,
+.balance-critiques,
+.jauge-remplissage {
+  display: block;
+  width: calc(var(--part) * 100%);
+  height: 100%;
+  background: var(--couleur-encre);
+}
+
+.balance-fleau {
+  height: 1rem;
+}
+
+.balance-parts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-5);
+  margin-top: var(--espace-2);
+}
+
+.balance-part {
+  font-size: var(--texte-note);
+}
+
+/* L'histogramme : une colonne par note ; une note qui a des critiques est un bouton qui y mène. */
+.histogramme-colonnes {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.colonne {
+  display: grid;
+  grid-template-rows: auto 8rem auto;
+  min-width: 0;
+  padding: 0 0 var(--espace-2);
+  border: 0;
+  background: none;
+  text-align: center;
+  cursor: pointer;
+}
+
+.colonne:hover {
+  background: var(--couleur-surface-haute);
+}
+
+.colonne-vide {
+  color: var(--couleur-discret);
+  cursor: auto;
+}
+
+.colonne-nombre {
+  min-height: 1.55em;
+}
+
+.colonne-piste {
+  display: flex;
+  align-items: end;
+  padding: 0 15%;
+  border-bottom: 1px solid var(--couleur-bord);
+}
+
+.colonne-barre {
+  width: 100%;
+  height: calc(var(--part) * 100%);
+  background: var(--couleur-encre);
+}
+
+.colonne:not(.colonne-vide) .colonne-note {
+  text-decoration: underline;
+}
+
+.regle {
+  position: relative;
+  display: block;
+  overflow: clip;
+  height: 4rem;
+}
+
+.regle::before {
+  content: "";
+  position: absolute;
+  inset: 1rem 0 auto;
+  height: 2px;
+  background: var(--couleur-bord);
+}
+
+.regle-fourchette {
+  position: absolute;
+  top: calc(1rem - 3px);
+  left: calc(var(--part) * 100%);
+  width: 100%;
+  height: 8px;
+}
+
+.regle-bande {
+  display: block;
+  width: calc(var(--part) * 100%);
+  height: 100%;
+  background: var(--couleur-discret);
+}
+
+.regle-note {
+  position: absolute;
+  top: 0.25rem;
+  left: calc(var(--part) * 100%);
+  width: 4px;
+  height: 1.5rem;
+  margin-left: -2px;
+  background: var(--couleur-accent);
+}
+
+.regle-etiquette {
+  position: absolute;
+  top: 1.9rem;
+  left: calc(var(--part) * 100%);
+  font-size: var(--texte-note);
+  font-weight: 600;
+  white-space: nowrap;
+  translate: calc(var(--part) * -100%) 0;
+}
+
+/* Sur un téléphone, dix colonnes seraient trop étroites pour un doigt : une ligne par note, et la barre se couche. */
+@media (max-width: 36rem) {
+  .histogramme-colonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .histogramme .regle {
+    display: none;
+  }
+
+  .colonne {
+    grid-template-rows: auto;
+    grid-template-columns: 1.5rem minmax(0, 1fr) 2rem;
+    gap: var(--espace-3);
+    align-items: center;
+    min-height: var(--cible);
+    padding: 0;
+  }
+
+  .colonne-vide {
+    min-height: 1.75rem;
+  }
+
+  .colonne-note {
+    order: -1;
+  }
+
+  .colonne-nombre {
+    order: 1;
+  }
+
+  .colonne-piste {
+    padding: 0;
+    border: 0;
+  }
+
+  .colonne-barre {
+    width: calc(var(--part) * 100%);
+    height: 0.75rem;
+  }
+}
+
+.tableau-barres,
+.duel-tableau {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tableau-barres :is(th, td),
+.duel-tableau :is(th, td) {
+  padding: var(--espace-2) var(--espace-2) var(--espace-2) 0;
+  border-bottom: 1px solid var(--couleur-trait);
+  text-align: left;
+}
+
+.tableau-barres thead,
+.cellule-avis,
+.duel-avis {
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.cellule-barre {
+  width: 40%;
+}
+
+.cellule-nombre {
+  font-weight: 600;
+}
+
+/* Dans une colonne de 320 px, la barre s'efface : elle ne dit rien que les nombres ne disent. */
+@media (max-width: 22rem) {
+  .tableau-barres :is(th, td):nth-child(2) {
+    display: none;
+  }
+}
+
+.desaccord,
+.selon-l-avancement,
+.duel-ecart {
+  font-size: var(--texte-lecture);
+}
+
+.avis-de-rafale {
+  padding-left: var(--espace-4);
+  border-left: 2px solid var(--couleur-attention);
+}
+
+/* Ce qu'en disent les avis : le texte, ses deux camps, puis la mention. */
+.synthese-corps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+}
+
+.synthese-corps > p {
+  max-width: 44rem;
+  overflow-wrap: anywhere;
+}
+
+/* Le pour et le contre, côte à côte. */
+.face-a-face,
+.fiche-critiques,
+.dernieres {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+  margin-top: var(--espace-7);
+}
+
+.camps,
+.duel-brefs,
+.controles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espace-6) var(--espace-7);
+}
+
+.camp,
+.duel-bref {
+  display: grid;
+  gap: var(--espace-4);
+  align-content: start;
+  padding-top: var(--espace-4);
+  border-top: 2px solid var(--couleur-bord);
+}
+
+.camp-pour,
+.point-pour {
+  --signe: "+";
+}
+
+.camp-contre,
+.point-contre {
+  --signe: "−";
+}
+
+.camp-titre::before,
+.point::before {
+  content: var(--signe) / "";
+  margin-right: var(--espace-2);
+  font-weight: 600;
+}
+
+.camp-points,
+.points {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.camp-point {
+  display: grid;
+  gap: var(--espace-1);
+}
+
+.point {
+  display: flex;
+}
+
+.camp-texte,
+.duel-point {
+  font-size: var(--texte-lecture);
+  overflow-wrap: anywhere;
+}
+
+.camp-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espace-3);
+}
+
+.camp-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline 1px var(--couleur-accent);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.camp-vide,
+.camp-suite {
+  color: var(--couleur-discret);
+}
+
+/* Sur un téléphone, le pour au-dessus du contre. */
+@media (max-width: 44rem) {
+  .camps,
+  .duel-brefs,
+  .controles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .duel-brefs {
+    gap: var(--espace-6);
+  }
+}
+
+/* Les critiques. */
+.liste-critiques {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.critiques-outils,
+.critiques-etat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-4) var(--espace-6);
+}
+
+.critiques-invitation {
+  margin-top: var(--espace-3);
+}
+
+.critique {
+  display: grid;
+  gap: var(--espace-4) var(--espace-6);
+  padding: var(--espace-5) 0;
+  border-top: 1px solid var(--couleur-trait);
+}
+
+/* La critique où mène son adresse : son titre a le focus, un trait la montre. */
+.critique:focus-within {
+  border-top-color: var(--couleur-encre);
+}
+
+.critique-mienne {
+  padding-left: var(--espace-4);
+  border-left: 2px solid var(--couleur-accent);
+}
+
+.critique-cote,
+.critique-corps,
+.critique-contenu {
+  display: grid;
+  gap: var(--espace-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.critique-entete {
+  display: grid;
+  gap: var(--espace-1);
+  justify-items: start;
+}
+
+.critique-titre {
+  font-size: var(--texte-titre-3);
+}
+
+.critique-titre a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--cible);
+  min-height: var(--cible);
+}
+
+.critique-par,
+.critique-auteur {
+  font: 400 var(--texte-corps) / var(--interligne-corps) var(--police-interface);
+}
+
+.critique-date,
+.critique-qui,
+.critique-note-sur,
+.critique-criteres-vide,
+.critique-masquee {
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.critique-adresse {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible);
+}
+
+.critique-note {
+  order: -1;
+}
+
+.critique-criteres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espace-4);
+  padding: 0;
+  font-size: var(--texte-note);
+  list-style: none;
+}
+
+.criteres-methode {
+  font-size: var(--texte-corps);
+}
+
+.critere {
+  white-space: nowrap;
+}
+
+.critique-texte {
+  max-width: 65ch;
+  overflow: hidden;
+  font-size: var(--texte-lecture);
+  line-height: var(--interligne-lecture);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.critique-citation .critique-texte {
+  white-space: normal;
+}
+
+.critique-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+.critique-question {
+  font-weight: 600;
+}
+
+.critique-breve {
+  grid-template-columns: 5rem minmax(0, 1fr);
+}
+
+.badge {
+  padding: 0 var(--espace-2);
+  border: 1px solid var(--couleur-bord);
+  border-radius: var(--rayon-petit);
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.badge-vous,
+.badge-rafale {
+  border-width: 2px;
+  color: var(--couleur-encre);
+}
+
+.badge-exemple {
+  border-style: dashed;
+}
+
+/* Sur un PC, une critique tient en deux colonnes : qui l'a écrite et ses notes, puis une colonne de lecture. */
+@media (min-width: 52.01rem) {
+  .fiche-critiques .critique {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+}
+
+/* Une critique qui révèle l'intrigue : fermée derrière un bouton. */
+.divulgache {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.divulgache-bouton {
+  display: grid;
+  gap: var(--espace-1);
+  justify-items: start;
+  min-height: var(--cible);
+  padding: var(--espace-4);
+  border: 1px dashed var(--couleur-bord);
+  border-radius: var(--rayon-petit);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.divulgache-titre {
+  font-weight: 600;
+}
+
+.divulgache-action {
+  text-decoration: underline;
+}
+
+.divulgache:not(.divulgache-ouvert) .divulgache-texte {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Les écrans de compte : une question, une colonne étroite, un seul bouton plein */
+
+.ecran {
+  display: grid;
+  gap: var(--espace-5);
+  max-width: 34rem;
+  padding-top: var(--espace-6);
+}
+
+.ecran-large {
+  max-width: var(--largeur-lecture);
+}
+
+.ecran-formulaire {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.ecran .annonce,
+.ecran .avertissement {
+  margin: 0;
+}
+
+.message {
+  display: grid;
+  gap: var(--espace-3);
+  justify-items: start;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Écrire */
+
+.ecrire-corps {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: var(--espace-4) var(--espace-6);
+  align-items: start;
+}
+
+.ecrire-affiche {
+  grid-row: span 3;
+}
+
+.ecrire-regle {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+.formulaire {
+  gap: var(--espace-6);
+  margin-top: var(--espace-3);
+}
+
+.ecrire-etape {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.ecrire-etape > legend {
+  margin-bottom: var(--espace-3);
+  font: var(--graisse-titre) var(--texte-titre-3) / 1.2 var(--police-titre);
+}
+
+.ecrire-numero::after {
+  content: ". ";
+}
+
+.ecrire-facultatif,
+.ecrire-questions,
+.ecrire-criteres,
+.ecrire-reperes,
+.ecrire-reste,
+.ecrire-rappel,
+.compteur {
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.ecrire-facultatif {
+  font-weight: 400;
+}
+
+.ecrire-rappel {
+  color: var(--couleur-encre);
+}
+
+.ecrire-questions {
+  padding-left: 1.2em;
+}
+
+.ecrire-fin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-4);
+}
+
+.grille-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--espace-4);
+}
+
+.compteur-ligne {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: var(--espace-3);
+  align-items: center;
+}
+
+.compteur-atteint {
+  color: var(--couleur-reussite);
+}
+
+.jauge-atteinte .jauge-remplissage {
+  background: var(--couleur-reussite);
+}
+
+/* Les notes de 1 à 10 : dix cases, ou deux rangées de cinq là où un doigt n'aurait pas la place. */
+.choix-note {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  flex: 1;
+  gap: var(--espace-1);
+  min-width: 0;
+  max-width: 36rem;
+}
+
+.choix-critere {
+  display: grid;
+  grid-template-columns: 8rem repeat(10, minmax(0, 1fr));
+  gap: var(--espace-1);
+  max-width: 44rem;
+}
+
+.choix-critere label,
+.choix-note label {
+  min-width: 0;
+  padding: 0;
+}
+
+.sans-avis {
+  font-size: var(--texte-note);
+}
+
+.choix-invalide label {
+  border: 3px solid var(--couleur-danger);
+}
+
+.choix-note-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-4);
+}
+
+.lecture-note {
+  font: var(--graisse-titre) var(--texte-titre-2) / 1 var(--police-chiffre);
+}
+
+.lecture-note-vide {
+  color: var(--couleur-discret);
+}
+
+.ecrire-critere legend {
+  margin-bottom: var(--espace-1);
+  font-weight: 400;
+}
+
+@media (max-width: 49rem) {
+  .ecrire-corps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ecrire-affiche {
+    grid-row: auto;
+    width: 6.5rem;
+  }
+
+  .choix-note,
+  .choix-critere {
+    grid-template-columns: repeat(5, minmax(var(--cible), 1fr));
+    flex-basis: 100%;
+  }
+
+  .choix-critere > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Comparer */
+
+.comparer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+}
+
+.comparer-choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--espace-4);
+}
+
+.comparer-resultat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-7);
+}
+
+.duel {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) 11rem;
+  gap: var(--espace-6);
+  align-items: start;
+}
+
+/* Le verdict vient en premier dans la page, et entre les deux affiches à l'écran. */
+.duel-verdict {
+  display: grid;
+  gap: var(--espace-4);
+  grid-area: 1 / 2;
+}
+
+.duel-regles {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.duel-regle-titre {
+  display: block;
+  margin-bottom: var(--espace-2);
+  font-weight: 600;
+}
+
+.duel-axe {
+  display: flex;
+  justify-content: space-between;
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+}
+
+.duel-tableau {
+  table-layout: fixed;
+}
+
+.duel-tableau tbody th {
+  color: var(--couleur-discret);
+  font-size: var(--texte-note);
+  font-weight: 400;
+}
+
+.duel-tableau :is(th, td) {
+  padding-inline: var(--espace-2);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.duel-tableau .duel-gauche {
+  text-align: right;
+}
+
+.duel-tableau .duel-valeur:last-child,
+.duel-tableau thead th:last-child {
+  text-align: left;
+}
+
+.duel-gauche .barre-remplissage {
+  margin-left: auto;
+}
+
+.duel-avis {
+  display: block;
+}
+
+.duel-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--espace-6);
+  margin-top: var(--espace-5);
+}
+
+.duel-carte {
+  display: grid;
+  gap: var(--espace-3);
+  text-decoration: none;
+}
+
+.duel-carte-affiches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espace-3);
+}
+
+.duel-carte-titre {
+  font-weight: 600;
+}
+
+@media (max-width: 49rem) {
+  .duel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .duel-verdict {
+    grid-area: 1 / 1 / auto / -1;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   D'où viennent les notes */
+
+.methode-tete {
+  display: grid;
+  gap: var(--espace-5);
+  padding-top: var(--espace-6);
+}
+
+/* Le calcul, un pas après l'autre : deux notes prennent leur place sur la règle, puis leur moyenne. */
+.demonstration {
+  display: grid;
+  gap: var(--espace-7);
+  margin: var(--espace-7) 0;
+}
+
+.figure {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.figure-phrase {
+  font: var(--graisse-titre) var(--texte-titre-2) / 1.2 var(--police-titre);
+  overflow-wrap: anywhere;
+}
+
+.etapes {
+  counter-reset: etape;
+}
+
+.etape {
+  counter-increment: etape;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.etape > h2 {
+  font-size: var(--texte-titre-2);
+}
+
+.methode .etape > h2::before {
+  content: counter(etape) ". " / "";
+  color: var(--couleur-discret);
+}
+
+.limites,
+.controles-liste {
+  display: grid;
+  gap: var(--espace-3);
+  max-width: 44rem;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.controles-oui {
+  list-style: "✓  ";
+}
+
+.controles-non {
+  list-style: "–  ";
+}
+
+.accord-paliers {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.exemple {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espace-2) var(--espace-3);
+}
+
+.exemple-etiquette {
+  color: var(--couleur-discret);
+}
+
+.exemple-resultat {
+  font-size: var(--texte-titre-3);
+}
+
+.logo-tmdb {
+  width: 8rem;
+  height: 3.5rem;
+  background: url("logos/tmdb.svg") left center / contain no-repeat;
+}
+
+/* Le banc d'essai : on attaque une note, et l'on regarde ce qu'elle devient, semaine après semaine. */
+.banc {
+  display: grid;
+  gap: var(--espace-5);
+  padding: var(--espace-5) 0 0;
+}
+
+.banc-reglages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--espace-5);
+}
+
+.banc-verdict {
+  font-size: var(--texte-lecture);
+}
+
+.banc-frise {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.frise {
+  display: flex;
+  height: 10rem;
+  border-bottom: 1px solid var(--couleur-bord);
+}
+
+.frise-semaine {
+  position: relative;
+  flex: 1;
+}
+
+.frise-ecartee {
+  background: var(--couleur-trait);
+}
+
+.frise-note,
+.frise-simple {
+  position: absolute;
+  bottom: calc(var(--part) * 100%);
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--couleur-encre);
+}
+
+.frise-simple {
+  width: 50%;
+  background: var(--couleur-discret);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Le mouvement. Seuls bougent translate, scale, rotate et opacity ; toutes les durées et toutes les distances passent par les jetons,
+   donc par leur robinet (--mouvement) : à zéro, l'état final est là tout de suite et rien ne manque. */
+
+/* Une page arrive ; app.js pose cette classe la première fois seulement. Les cartes d'une grille, l'une après l'autre : la classe
+   `en-cascade` du noyau (mouvements/passages.css), posée et retirée par mouvement.js. */
+.entree {
+  animation: nervure-arriver var(--duree-entree) var(--courbe-entree);
+}
+
+/* Le grand geste : les points quittent la moyenne et vont à leur place. C'est tout le sujet du site. */
+.se-place .echelle-point {
+  animation: se-placer var(--duree-recit) var(--courbe-trajet) backwards;
+}
+
+.se-place .echelle-etiquette {
+  animation: paraitre var(--duree-entree) var(--courbe-entree) var(--duree-trajet) backwards;
+}
+
+/* Sur « D'où viennent les notes », le geste suit le défilement : le doigt fait avancer le calcul. */
+@supports (animation-timeline: view()) {
+  .demonstration .echelle-point {
+    animation: venir-de-zero var(--duree-recit) linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 15%;
+  }
+
+  /* Le nombre se lit quand son point arrive, pas avant. */
+  .demonstration .echelle-etiquette {
+    animation: paraitre var(--duree-entree) linear both;
+    animation-timeline: view();
+    animation-range: cover 5% cover 15%;
+  }
+}
+
+@keyframes paraitre {
+  from {
+    opacity: calc(1 - var(--mouvement));
+  }
+}
+
+@keyframes se-placer {
+  from {
+    translate: calc((var(--moyenne) - var(--part)) * 100cqi * var(--mouvement)) 0;
+  }
+}
+
+@keyframes venir-de-zero {
+  from {
+    translate: calc(var(--part) * -100cqi * var(--mouvement)) 0;
+  }
+}
+
+/* Moins d'animations demandées : plus rien ne bouge, ni ne défile en douceur. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   L'impression : du noir sur le papier, sans commandes ni affiches ; ce qui n'est qu'un fond se redessine. */
+@media print {
+  @page {
+    margin: 1.5cm 1.4cm;
+  }
+
+  *,
+  *::before,
+  *::after {
+    color: #000 !important;
+    background: none !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .evitement,
+  .navigation,
+  .bouton-theme,
+  .une-actions,
+  .rangee-boutons,
+  .fil,
+  .filtres,
+  .reglages,
+  .catalogue-recherche,
+  .une-recherche,
+  .pages,
+  .affiche,
+  .fiche-affiche,
+  .carte-affiche,
+  .comparer-choix,
+  .duel-carte-affiches,
+  .fiche-gestes,
+  .critique-affiche,
+  .marquise,
+  .formulaire,
+  .ecran-formulaire,
+  .actions,
+  .critiques-invitation,
+  .critique-actions,
+  .critique-suite,
+  .divulgache-action,
+  .critiques-outils,
+  .critiques-retour {
+    display: none !important;
+  }
+
+  .entete {
+    position: static;
+  }
+
+  .bandeau {
+    margin: 0 0 1rem;
+    border: 2px solid #000;
+  }
+
+  .fiche-tete,
+  .une,
+  .critique-breve {
+    display: block;
+  }
+
+  .rangee-liste {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .barre,
+  .balance-fleau {
+    border: 1px solid #000;
+  }
+
+  .echelle-piste::before,
+  .regle::before,
+  .frise-ecartee {
+    background: #d4d4d4 !important;
+    print-color-adjust: exact;
+  }
+
+  .regle-bande,
+  .frise-simple {
+    background: #9a9a9a !important;
+    print-color-adjust: exact;
+  }
+
+  .temoin-allume,
+  .balance-critiques,
+  .echelle-moyenne,
+  .echelle-point,
+  .regle-note,
+  .frise-note,
+  .colonne-barre,
+  .barre-remplissage {
+    background: #000 !important;
+    print-color-adjust: exact;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  .bloc,
+  .camp,
+  .carte,
+  .critique,
+  .exemple {
+    break-inside: avoid;
+  }
+}
+
+/* Les couleurs forcées (contraste élevé) : le système impose ses couleurs et efface les fonds. Ce qui ne se disait que par un fond
+   reçoit un contour ou une couleur du système. */
+@media (forced-colors: active) {
+  .choix input:checked + label {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .navigation a[aria-current]::after,
+  .source.est-vise {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .source.est-vise {
+    color: HighlightText;
+  }
+
+  .barre,
+  .jauge,
+  .balance-fleau {
+    border: 1px solid CanvasText;
+  }
+
+  .echelle-piste::before,
+  .regle::before,
+  .frise-ecartee {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+
+  .echelle-moyenne,
+  .regle-bande {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .echelle-point,
+  .temoin-allume,
+  .balance-critiques,
+  .frise-note,
+  .frise-simple,
+  .regle-note,
+  .colonne-barre,
+  .barre-remplissage,
+  .jauge-remplissage {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/* Les tables des classes de dessin (vignette.js) : la page ne pose aucun style en ligne, elle choisit une classe. Une teinte par pas de
+   10 degrés, une part par centième. */
+
+.teinte-0 { --teinte: 0; } .teinte-1 { --teinte: 10; } .teinte-2 { --teinte: 20; } .teinte-3 { --teinte: 30; }
+.teinte-4 { --teinte: 40; } .teinte-5 { --teinte: 50; } .teinte-6 { --teinte: 60; } .teinte-7 { --teinte: 70; }
+.teinte-8 { --teinte: 80; } .teinte-9 { --teinte: 90; } .teinte-10 { --teinte: 100; } .teinte-11 { --teinte: 110; }
+.teinte-12 { --teinte: 120; } .teinte-13 { --teinte: 130; } .teinte-14 { --teinte: 140; } .teinte-15 { --teinte: 150; }
+.teinte-16 { --teinte: 160; } .teinte-17 { --teinte: 170; } .teinte-18 { --teinte: 180; } .teinte-19 { --teinte: 190; }
+.teinte-20 { --teinte: 200; } .teinte-21 { --teinte: 210; } .teinte-22 { --teinte: 220; } .teinte-23 { --teinte: 230; }
+.teinte-24 { --teinte: 240; } .teinte-25 { --teinte: 250; } .teinte-26 { --teinte: 260; } .teinte-27 { --teinte: 270; }
+.teinte-28 { --teinte: 280; } .teinte-29 { --teinte: 290; } .teinte-30 { --teinte: 300; } .teinte-31 { --teinte: 310; }
+.teinte-32 { --teinte: 320; } .teinte-33 { --teinte: 330; } .teinte-34 { --teinte: 340; } .teinte-35 { --teinte: 350; }
+
+.part-0 { --part: 0; } .part-1 { --part: 0.01; } .part-2 { --part: 0.02; } .part-3 { --part: 0.03; } .part-4 { --part: 0.04; }
+.part-5 { --part: 0.05; } .part-6 { --part: 0.06; } .part-7 { --part: 0.07; } .part-8 { --part: 0.08; } .part-9 { --part: 0.09; }
+.part-10 { --part: 0.1; } .part-11 { --part: 0.11; } .part-12 { --part: 0.12; } .part-13 { --part: 0.13; } .part-14 { --part: 0.14; }
+.part-15 { --part: 0.15; } .part-16 { --part: 0.16; } .part-17 { --part: 0.17; } .part-18 { --part: 0.18; } .part-19 { --part: 0.19; }
+.part-20 { --part: 0.2; } .part-21 { --part: 0.21; } .part-22 { --part: 0.22; } .part-23 { --part: 0.23; } .part-24 { --part: 0.24; }
+.part-25 { --part: 0.25; } .part-26 { --part: 0.26; } .part-27 { --part: 0.27; } .part-28 { --part: 0.28; } .part-29 { --part: 0.29; }
+.part-30 { --part: 0.3; } .part-31 { --part: 0.31; } .part-32 { --part: 0.32; } .part-33 { --part: 0.33; } .part-34 { --part: 0.34; }
+.part-35 { --part: 0.35; } .part-36 { --part: 0.36; } .part-37 { --part: 0.37; } .part-38 { --part: 0.38; } .part-39 { --part: 0.39; }
+.part-40 { --part: 0.4; } .part-41 { --part: 0.41; } .part-42 { --part: 0.42; } .part-43 { --part: 0.43; } .part-44 { --part: 0.44; }
+.part-45 { --part: 0.45; } .part-46 { --part: 0.46; } .part-47 { --part: 0.47; } .part-48 { --part: 0.48; } .part-49 { --part: 0.49; }
+.part-50 { --part: 0.5; } .part-51 { --part: 0.51; } .part-52 { --part: 0.52; } .part-53 { --part: 0.53; } .part-54 { --part: 0.54; }
+.part-55 { --part: 0.55; } .part-56 { --part: 0.56; } .part-57 { --part: 0.57; } .part-58 { --part: 0.58; } .part-59 { --part: 0.59; }
+.part-60 { --part: 0.6; } .part-61 { --part: 0.61; } .part-62 { --part: 0.62; } .part-63 { --part: 0.63; } .part-64 { --part: 0.64; }
+.part-65 { --part: 0.65; } .part-66 { --part: 0.66; } .part-67 { --part: 0.67; } .part-68 { --part: 0.68; } .part-69 { --part: 0.69; }
+.part-70 { --part: 0.7; } .part-71 { --part: 0.71; } .part-72 { --part: 0.72; } .part-73 { --part: 0.73; } .part-74 { --part: 0.74; }
+.part-75 { --part: 0.75; } .part-76 { --part: 0.76; } .part-77 { --part: 0.77; } .part-78 { --part: 0.78; } .part-79 { --part: 0.79; }
+.part-80 { --part: 0.8; } .part-81 { --part: 0.81; } .part-82 { --part: 0.82; } .part-83 { --part: 0.83; } .part-84 { --part: 0.84; }
+.part-85 { --part: 0.85; } .part-86 { --part: 0.86; } .part-87 { --part: 0.87; } .part-88 { --part: 0.88; } .part-89 { --part: 0.89; }
+.part-90 { --part: 0.9; } .part-91 { --part: 0.91; } .part-92 { --part: 0.92; } .part-93 { --part: 0.93; } .part-94 { --part: 0.94; }
+.part-95 { --part: 0.95; } .part-96 { --part: 0.96; } .part-97 { --part: 0.97; } .part-98 { --part: 0.98; } .part-99 { --part: 0.99; }
+.part-100 { --part: 1; }

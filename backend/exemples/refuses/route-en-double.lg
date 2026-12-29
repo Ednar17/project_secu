@@ -1,0 +1,8 @@
+// attendu: T019 ligne 6
+// Deux routes de meme methode et de meme chemin.
+route GET /suivant (n: Int<0..1000>) -> Int {
+  return n + 1
+}
+route GET /suivant (n: Int<0..10>) -> Int {
+  return n + 2
+}

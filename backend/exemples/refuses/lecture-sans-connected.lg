@@ -1,0 +1,23 @@
+// attendu: S014 ligne 21
+// Une requete sous regle : la regle de lecture de Note depend de `me`, mais la route n'a pas
+// d'utilisateur connecte. Sans lui, `me` est vide et la route ne rendrait pas ce que la regle decrit.
+table User {
+  id: Id
+  access read when id == me
+  access write when id == me
+  access delete when never
+}
+
+table Note {
+  id: Id
+  author: Ref<User>
+  title: Text<1..200>
+  access read when author == me
+  access write when author == me
+  access delete when author == me
+}
+
+// Il manque `connected` apres le chemin.
+route GET /notes -> List<Note> {
+  return Note.all()
+}

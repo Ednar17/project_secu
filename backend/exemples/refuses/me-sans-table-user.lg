@@ -1,0 +1,9 @@
+// attendu: T009 ligne 6
+// me designe une ligne de la table User, qui n'est pas declaree.
+table Journal {
+  id: Id
+  auteur: Ref<Journal>
+  access read when auteur == me
+  access write when never
+  access delete when never
+}

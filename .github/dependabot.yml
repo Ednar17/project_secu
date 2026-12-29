@@ -1,0 +1,10 @@
+# Les actions des workflows seulement : ni le front, ni le site, ni le backend ne déclarent de dépendance à un gestionnaire de paquets.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

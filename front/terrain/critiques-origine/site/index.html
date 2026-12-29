@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Prototype d'un site de critiques de films et de séries : critiques argumentées, notes par critère, moyenne robuste.">
+  <title>Critiques (nom de travail)</title>
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="evitement" href="#vue">Aller au contenu</a>
+  <header class="entete">
+    <div class="entete-interieur">
+      <a class="marque" href="#/"><span class="marque-bobine" aria-hidden="true"></span>Critiques <span class="marque-etiquette">nom de travail</span></a>
+      <nav class="navigation" aria-label="Navigation principale">
+        <ul>
+          <li><a href="#/" data-lien="accueil">Accueil</a></li>
+          <li><a href="#/catalogue" data-lien="catalogue">Catalogue</a></li>
+          <li><a href="#/methode" data-lien="methode">Méthode</a></li>
+        </ul>
+      </nav>
+      <button class="bouton-theme" type="button" id="bouton-theme" aria-label="Thème : sombre. Changer de thème">Thème : sombre</button>
+    </div>
+  </header>
+
+  <p class="bandeau" role="note">
+    <strong>Démonstration, rien n'est enregistré.</strong>
+    Les critiques signées « compte-demo-… » sont des exemples de démonstration, pas des avis réels ; celles que vous
+    écrivez restent dans cette page et disparaissent quand vous la rechargez. Il n'y a ni compte ni connexion.
+  </p>
+
+  <main id="vue" class="vue" tabindex="-1">
+    <noscript><p class="avertissement">Ce prototype a besoin de JavaScript pour afficher le catalogue.</p></noscript>
+    <div class="chargement">
+      <span class="amorce" aria-hidden="true"><span class="amorce-chiffre">3</span></span>
+      <p>Chargement du catalogue…</p>
+    </div>
+  </main>
+
+  <footer class="pied">
+    <p class="pied-fin" aria-hidden="true">Fin</p>
+    <p>Prototype sans publicité, sans traceur et sans appel extérieur. Aucune affiche : chaque vignette est dessinée
+      à partir du titre. Faits du catalogue tirés de sources publiques, identifiants Wikidata (domaine public, CC0).</p>
+  </footer>
+</body>
+</html>

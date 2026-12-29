@@ -1,0 +1,8 @@
+// attendu: OK
+// Banc d'essai : les six comparaisons sur des Int, chacune rend un Bool.
+route GET /egal (a: Int, b: Int) -> Bool { return a == b }
+route GET /different (a: Int, b: Int) -> Bool { return a != b }
+route GET /inferieur (a: Int, b: Int) -> Bool { return a < b }
+route GET /inferieur_ou_egal (a: Int, b: Int) -> Bool { return a <= b }
+route GET /superieur (a: Int, b: Int) -> Bool { return a > b }
+route GET /superieur_ou_egal (a: Int, b: Int) -> Bool { return a >= b }

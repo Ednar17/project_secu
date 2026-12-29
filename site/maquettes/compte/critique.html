@@ -1,0 +1,153 @@
+<!doctype html>
+<!-- Maquette : l'écriture d'une critique. -->
+<html lang="fr" data-theme="sombre" data-personnalite="unisson">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ma critique de Roma (maquette)</title>
+  <link rel="stylesheet" href="../../site/mouvements/jetons.css">
+  <link rel="stylesheet" href="../../site/mouvements/elements.css">
+  <link rel="stylesheet" href="../../site/styles.css">
+  <link rel="stylesheet" href="maquette.css">
+</head>
+<body>
+  <div class="barre-maquette" role="note">
+    <strong>Maquette, rien n’est envoyé.</strong>
+    <a href="index.html">Tous les écrans</a>
+    <label for="etat">État <select id="etat" autocomplete="off">
+      <option value="nouvelle">Nouvelle critique</option>
+      <option value="modifier">Modifier la mienne</option>
+      <option value="texte">Texte trop court</option>
+      <option value="note">Note oubliée</option>
+      <option value="attente">Envoi en cours</option>
+      <option value="publiee">Publiée</option>
+      <option value="modifiee">Modifiée</option>
+      <option value="perdue">Modification en échec&nbsp;: l’ancienne est supprimée</option>
+      <option value="finie">Session finie (401)</option>
+      <option value="doublon">Déjà une critique (403)</option>
+      <option value="refusee">Critique refusée (400, 403)</option>
+      <option value="absente">Œuvre absente du catalogue</option>
+      <option value="incertain">Réponse perdue</option>
+      <option value="trop">Trop de demandes (429)</option>
+      <option value="lente">Trop lent (408)</option>
+      <option value="indisponible">Serveur indisponible (503)</option>
+      <option value="panne">Panne du serveur (500)</option>
+    </select></label>
+  </div>
+  <header class="entete">
+    <div class="entete-interieur">
+      <a class="marque" href="index.html">Films et séries</a>
+      <nav class="navigation" aria-label="Compte">
+        <ul>
+          <li><a href="profil.html">Mon profil</a></li>
+          <li><a href="critique.html" aria-current="page">Écrire</a></li>
+          <li><a href="deconnexion.html">Se déconnecter</a></li>
+        </ul>
+      </nav>
+      <button class="bouton-theme" type="button" id="bouton-theme">Thème&nbsp;: sombre</button>
+    </div>
+  </header>
+  <main class="vue">
+    <div class="couleurs-oeuvre teinte-1 ecart-4">
+      <div class="fiche-tete">
+        <p class="fil"><a class="lien-seul" href="index.html">Retour à la fiche</a></p>
+        <div class="fiche-affiche"><div class="affiche teinte-1 ecart-4 compo-10 pos-0 tour-2" aria-hidden="true"><span class="affiche-forme"></span><span class="affiche-reste"></span></div></div>
+        <div class="fiche-infos">
+          <p class="critique-titre">Roma</p>
+          <p class="fiche-sous-titre">Film, 2018, d’Alfonso Cuarón</p>
+        </div>
+      </div>
+    </div>
+    <div class="fiche-compte">
+    <h1 class="titre-vue" tabindex="-1" data-si="nouvelle modifier texte note finie doublon refusee trop lente indisponible panne perdue incertain attente">Qu’en <span class="insecable">avez-vous</span> pensé&nbsp;?</h1>
+    <h1 class="titre-vue" tabindex="-1" data-si="publiee modifiee" hidden>Votre critique</h1>
+    <h1 class="titre-vue" tabindex="-1" data-si="absente" hidden>Cette œuvre n’est plus au catalogue</h1>
+    <div class="annonce" role="status" data-focus tabindex="-1" data-si="publiee" hidden>Votre critique est publiée. Tout le monde peut la lire.</div>
+    <div class="annonce" role="status" data-focus tabindex="-1" data-si="modifiee" hidden>Votre critique est modifiée. Elle porte la date d’aujourd’hui.</div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="perdue" hidden>
+      <p><strong>Votre ancienne critique est supprimée, et la nouvelle n’est pas encore publiée.</strong> Votre texte est toujours là, juste en dessous. Ne fermez pas cette page&nbsp;: renvoyez-le.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="finie" hidden>
+      <p><strong>Votre session est finie.</strong> Rien n’est publié. Votre texte reste ici pendant que vous vous reconnectez.</p>
+      <a class="bouton" href="connexion.html#finie">Me reconnecter</a>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="doublon" hidden>
+      <p><strong>Vous avez déjà une critique sur cette œuvre.</strong> Rien n’a changé. Vous pouvez modifier celle qui existe.</p>
+      <a class="bouton" href="critique.html#modifier">Modifier ma critique</a>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="refusee" hidden>
+      <p><strong>Votre critique a été refusée.</strong> Votre texte est toujours là. Reconnectez-vous, puis renvoyez-le.</p>
+      <a class="bouton" href="connexion.html#finie">Me reconnecter</a>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="incertain" hidden>
+      <p><strong>La réponse s’est perdue.</strong> Votre critique est peut-être publiée. Vérifiez dans votre profil avant de la renvoyer&nbsp;; votre texte reste ici.</p>
+      <a class="bouton" href="profil.html">Ouvrir mon profil</a>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="trop" hidden>
+      <p><strong>Trop de demandes.</strong> Rien n’a changé, et votre texte est toujours là. Attendez une minute, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="lente" hidden>
+      <p><strong>La demande a mis trop de temps.</strong> Rien n’a changé, et votre texte est toujours là. Vérifiez votre connexion internet, puis recommencez.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="indisponible" hidden>
+      <p><strong>Le site est momentanément indisponible.</strong> Rien n’a changé, et votre texte est toujours là. Recommencez dans quelques minutes.</p>
+    </div>
+    <div class="erreurs message" role="alert" tabindex="-1" data-focus data-si="panne" hidden>
+      <p><strong>Le site a eu un problème.</strong> Rien n’a changé, et votre texte est toujours là. Ce n’est pas de votre faute&nbsp;: recommencez plus tard.</p>
+    </div>
+    <p class="aide" data-si="modifier">Votre nouvelle critique remplacera l’ancienne, et prendra la date d’aujourd’hui.</p>
+    <form method="post" novalidate data-suite="publiee" data-si="nouvelle modifier texte note finie doublon refusee trop lente indisponible panne perdue incertain attente">
+      <div class="champ">
+        <label for="texte">Votre critique</label>
+        <textarea id="texte" rows="9" dir="auto" autocomplete="off" aria-describedby="texte-aide texte-erreur" data-faute="texte" data-vide="nouvelle">J’ai revu le film deux fois, et ce qui reste est le son&nbsp;: l’eau sur le carrelage, les chiens, les avions. La caméra tourne lentement et laisse la maison vivre sans la commenter. On comprend cette famille par ses gestes, bien avant ses paroles. (Texte d’exemple.)</textarea>
+        <p class="champ-aide" id="texte-aide">Entre 200 et 5 000 caractères. Dites ce qui vous reste, et pourquoi.</p>
+        <p class="champ-erreur" id="texte-erreur" data-si="texte" hidden>Votre texte est trop court&nbsp;: il faut 200 caractères au moins.</p>
+      </div>
+      <div class="champ champ-case">
+        <input type="checkbox" id="intrigue">
+        <label for="intrigue">Mon texte raconte la fin ou un secret de l’histoire</label>
+      </div>
+      <fieldset class="champ ecrire-etape" aria-describedby="note-erreur">
+        <legend>Votre note, de 1 à 10</legend>
+        <div class="choix-note">
+          <div class="choix"><input type="radio" name="note" id="note-1" value="1"><label for="note-1">1</label></div>
+          <div class="choix"><input type="radio" name="note" id="note-2" value="2"><label for="note-2">2</label></div>
+          <div class="choix"><input type="radio" name="note" id="note-3" value="3"><label for="note-3">3</label></div>
+          <div class="choix"><input type="radio" name="note" id="note-4" value="4"><label for="note-4">4</label></div>
+          <div class="choix"><input type="radio" name="note" id="note-5" value="5"><label for="note-5">5</label></div>
+          <div class="choix"><input type="radio" name="note" id="note-6" value="6"><label for="note-6">6</label></div>
+          <div class="choix"><input type="radio" name="note" id="note-7" value="7"><label for="note-7">7</label></div>
+          <div class="choix"><input type="radio" name="note" id="note-8" value="8"><label for="note-8">8</label></div>
+          <div class="choix"><input type="radio" name="note" id="note-9" value="9" checked data-vide="nouvelle note"><label for="note-9">9</label></div>
+          <div class="choix"><input type="radio" name="note" id="note-10" value="10"><label for="note-10">10</label></div>
+        </div>
+        <p class="champ-erreur" id="note-erreur" data-si="note" hidden>Il manque votre note&nbsp;: choisissez un nombre de 1 à 10.</p>
+      </fieldset>
+      <div class="ecrire-fin">
+        <button class="bouton bouton-plein" type="submit" data-si="nouvelle texte note finie doublon refusee trop lente indisponible panne incertain">Publier ma critique</button>
+        <button class="bouton bouton-plein" type="button" data-suite="modifiee" data-si="modifier" hidden>Remplacer ma critique</button>
+        <button class="bouton bouton-plein" type="button" data-suite="modifiee" data-si="perdue" hidden>Renvoyer mon texte</button>
+        <button class="bouton bouton-plein" type="button" disabled data-si="attente" hidden>Envoi en cours…</button>
+      </div>
+      <p class="aide">Elle sera publique dès l’envoi, et signée «&nbsp;Marguerite&nbsp;».</p>
+    </form>
+    <article class="critique critique-mienne" data-si="publiee modifiee" hidden>
+      <div class="critique-contenu">
+        <p class="critique-date">Marguerite, 9 sur 10, aujourd’hui</p>
+        <p class="critique-texte">J’ai revu le film deux fois, et ce qui reste est le son&nbsp;: l’eau sur le carrelage, les chiens, les avions. La caméra tourne lentement et laisse la maison vivre sans la commenter. On comprend cette famille par ses gestes, bien avant ses paroles. (Texte d’exemple.)</p>
+        <div class="critique-actions">
+          <button class="bouton bouton-secondaire" type="button" data-suite="modifier">Modifier</button>
+          <a class="bouton bouton-secondaire" href="profil.html">Voir toutes mes critiques</a>
+        </div>
+      </div>
+    </article>
+    <p data-si="absente" hidden>Votre texte n’est pas publié. Copiez-le si vous voulez le garder.</p>
+    <blockquote class="critique-texte" data-si="absente" hidden>J’ai revu le film deux fois, et ce qui reste est le son&nbsp;: l’eau sur le carrelage, les chiens, les avions. La caméra tourne lentement et laisse la maison vivre sans la commenter. On comprend cette famille par ses gestes, bien avant ses paroles. (Texte d’exemple.)</blockquote>
+    </div>
+  </main>
+  <script type="module" src="maquette.js"></script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<!-- The documentation of the project: one tab for each project, in English and in French. -->
+<html lang="en" data-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>project_secu</title>
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body>
+<header>
+<h1>project_secu</h1>
+<div class="reglages">
+  <button type="button" id="langue"><span lang="en">Français</span><span lang="fr">English</span></button>
+  <button type="button" id="theme"><span class="vers-clair"><span lang="en">Light theme</span><span lang="fr">Thème clair</span></span><span class="vers-sombre"><span lang="en">Dark theme</span><span lang="fr">Thème sombre</span></span></button>
+</div>
+<p lang="en">A language to write the backend of a website, an interface core, and a website that uses it. This is a prototype: it runs on your computer and is not ready for the Internet.</p>
+<p lang="fr">Un langage pour écrire le backend d'un site, un noyau d'interface, et un site qui l'emploie. C'est un prototype : il tourne sur votre ordinateur et n'est pas prêt pour Internet.</p>
+</header>
+<nav class="onglets" role="tablist" aria-label="Projects" data-label-en="Projects" data-label-fr="Projets">
+  <a class="onglet" id="onglet-backend" role="tab" aria-controls="backend" href="#backend">Backend</a>
+  <a class="onglet" id="onglet-front" role="tab" aria-controls="front" href="#front">Front</a>
+  <a class="onglet" id="onglet-site" role="tab" aria-controls="site" href="#site">Site</a>
+</nav>
+<main>
+<article class="panneau" id="backend" role="tabpanel" aria-labelledby="onglet-backend" tabindex="0">
+<h2 lang="en">The language and its server</h2>
+<h2 lang="fr">Le langage et son serveur</h2>
+<p class="intro" lang="en">You describe the data, the access rules and the routes of a website in one file. The compiler checks the file, then writes the database and the code of the routes. The server runs the result on PostgreSQL.</p>
+<p class="intro" lang="fr">Vous décrivez les données, les règles d'accès et les routes d'un site dans un seul fichier. Le compilateur vérifie ce fichier, puis écrit la base et le code des routes. Le serveur joue le résultat sur PostgreSQL.</p>
+<section>
+<h3 lang="en">Start</h3>
+<h3 lang="fr">Démarrer</h3>
+<p lang="en">You need Windows, PowerShell 5.1 and a JDK 17 or later. From the root of the repository:</p>
+<p lang="fr">Il faut Windows, PowerShell 5.1 et un JDK 17 ou plus. Depuis la racine du dépôt :</p>
+<pre tabindex="0" role="region" aria-label="construire.ps1"><code>cd backend
+powershell -NoProfile -File construire.ps1
+java -cp out langage.Main compiler exemples\notes.lg --sortie out\notes</code></pre>
+<p lang="en">The folder <code>out\notes</code> then holds the database schema and a report to read. Running the server also takes PostgreSQL and two libraries: <code>backend/README.md</code> says which ones, and where to put them.</p>
+<p lang="fr">Le dossier <code>out\notes</code> contient alors le schéma de la base et un rapport à relire. Faire tourner le serveur demande aussi PostgreSQL et deux bibliothèques : <code>backend/README.md</code> dit lesquelles, et où les poser.</p>
+</section>
+<section>
+<h3 lang="en">The main idea</h3>
+<h3 lang="fr">L'idée principale</h3>
+<p lang="en">The rule is written once, in the table. The database applies it to every request. Here, a note is read by its author, or by everyone if it is public.</p>
+<p lang="fr">La règle est écrite une fois, dans la table. La base l'applique à chaque requête. Ici, une note se lit par son auteur, ou par tous si elle est publique.</p>
+<pre tabindex="0" role="region" aria-label="exemples/notes.lg"><code>table Note {
+  id: Id
+  author: Ref&lt;User&gt;
+  title: Title
+  body: Body
+  public: Bool
+
+  // La regle est ecrite une fois, ici. Elle s'applique a toute requete.
+  access read when public or author == me
+  access write when author == me
+  access delete when author == me
+}</code></pre>
+<p class="source" lang="en">From <code>backend/exemples/notes.lg</code>.</p>
+<p class="source" lang="fr">Tiré de <code>backend/exemples/notes.lg</code>.</p>
+<ul lang="en">
+  <li>A table without its rules does not compile.</li>
+  <li>A text always has a maximum size.</li>
+  <li>A secret field never leaves in a response.</li>
+  <li>Nobody writes SQL by hand in a program.</li>
+</ul>
+<ul lang="fr">
+  <li>Une table sans ses règles ne compile pas.</li>
+  <li>Un texte a toujours une taille maximale.</li>
+  <li>Un champ secret ne sort jamais dans une réponse.</li>
+  <li>Personne n'écrit de SQL à la main dans un programme.</li>
+</ul>
+</section>
+<section>
+<h3 lang="en">Run the tests</h3>
+<h3 lang="fr">Lancer les essais</h3>
+<pre tabindex="0" role="region" aria-label="tester.ps1"><code>powershell -NoProfile -File tester.ps1</code></pre>
+<p lang="en">This plays the tests of the compiler, without a database. <code>passe.ps1</code> plays everything, once the tools are in place.</p>
+<p lang="fr">Cela joue les tests du compilateur, sans base. <code>passe.ps1</code> joue tout, une fois les outils posés.</p>
+</section>
+<section>
+<h3 lang="en">Known limits</h3>
+<h3 lang="fr">Limites connues</h3>
+<ul lang="en">
+  <li>The server listens on this computer only and does not do HTTPS.</li>
+  <li>The scripts run on Windows only.</li>
+  <li>No password change, no sorting by date, no optional field.</li>
+  <li>No migration: the schema installs on a new database.</li>
+</ul>
+<ul lang="fr">
+  <li>Le serveur n'écoute que sur cet ordinateur et ne fait pas de HTTPS.</li>
+  <li>Les scripts ne tournent que sous Windows.</li>
+  <li>Pas de changement de mot de passe, pas de tri par date, pas de champ facultatif.</li>
+  <li>Pas de migration : le schéma s'installe sur une base neuve.</li>
+</ul>
+</section>
+</article>
+<article class="panneau" id="front" role="tabpanel" aria-labelledby="onglet-front" tabindex="0">
+<h2 lang="en">Nervure, the interface core</h2>
+<h2 lang="fr">Nervure, le noyau d'interface</h2>
+<p class="intro" lang="en">Nervure builds web pages that change only where they need to. It has no dependency and no build step: the browser loads the files as they are.</p>
+<p class="intro" lang="fr">Nervure construit des pages web qui ne changent que là où il le faut. Il n'a ni dépendance ni étape de construction : le navigateur charge les fichiers tels quels.</p>
+<section>
+<h3 lang="en">Start</h3>
+<h3 lang="fr">Démarrer</h3>
+<p lang="en">You need Node 18 or later. Nothing to install.</p>
+<p lang="fr">Il faut Node 18 ou plus. Rien à installer.</p>
+<pre tabindex="0" role="region" aria-label="outils/serveur.js"><code>cd front
+node outils/serveur.js --port 8451</code></pre>
+<p lang="en">Then open <code>http://127.0.0.1:8451/exemple/index.html</code>. Ctrl+C stops the server.</p>
+<p lang="fr">Ouvrez ensuite <code>http://127.0.0.1:8451/exemple/index.html</code>. Ctrl+C arrête le serveur.</p>
+</section>
+<section>
+<h3 lang="en">The main idea</h3>
+<h3 lang="fr">L'idée principale</h3>
+<p lang="en">A signal holds a value and knows who reads it. When the value changes, only those places in the page change.</p>
+<p lang="fr">Un signal garde une valeur et sait qui la lit. Quand la valeur change, seuls ces endroits de la page changent.</p>
+<pre tabindex="0" role="region" aria-label="front/README.md"><code>const nom = signal('Ada');
+const { valeur: salut } = portee(() =&gt; el('p', { texte: () =&gt; `Bonjour ${nom.lire()}` }));
+document.body.append(salut);
+
+nom.ecrire('Grace');   // seul le texte du paragraphe change</code></pre>
+<p class="source" lang="en">From <code>front/README.md</code>.</p>
+<p class="source" lang="fr">Tiré de <code>front/README.md</code>.</p>
+<ul lang="en">
+  <li>A list moves its rows instead of making them again.</li>
+  <li>Data is always displayed as text.</li>
+  <li>Motion, transitions and drawings are separate modules: take only what you use.</li>
+</ul>
+<ul lang="fr">
+  <li>Une liste déplace ses lignes au lieu de les refaire.</li>
+  <li>Une donnée s'affiche toujours comme du texte.</li>
+  <li>Les mouvements, les transitions et les dessins sont des modules à part : ne prenez que ce qui sert.</li>
+</ul>
+</section>
+<section>
+<h3 lang="en">Run the tests</h3>
+<h3 lang="fr">Lancer les essais</h3>
+<pre tabindex="0" role="region" aria-label="npm test"><code>npm test</code></pre>
+<p lang="en">From the folder <code>front</code>. They run without a browser, in about a minute.</p>
+<p lang="fr">Depuis le dossier <code>front</code>. Ils tournent sans navigateur, en une minute environ.</p>
+</section>
+<section>
+<h3 lang="en">Known limits</h3>
+<h3 lang="fr">Limites connues</h3>
+<ul lang="en">
+  <li>It does not make a page open faster: it avoids work when the page changes.</li>
+  <li>Tried in Edge and Chrome only.</li>
+  <li>No screen reader has been tried.</li>
+  <li>No server rendering, no router, no npm package.</li>
+</ul>
+<ul lang="fr">
+  <li>Il n'accélère pas l'ouverture d'une page : il évite du travail quand elle change.</li>
+  <li>Essayé dans Edge et Chrome seulement.</li>
+  <li>Aucun lecteur d'écran n'a été essayé.</li>
+  <li>Pas de rendu côté serveur, pas de routeur, pas de paquet npm.</li>
+</ul>
+</section>
+</article>
+<article class="panneau" id="site" role="tabpanel" aria-labelledby="onglet-site" tabindex="0">
+<h2 lang="en">Unisson, the ratings website</h2>
+<h2 lang="fr">Unisson, le site des notes</h2>
+<p class="intro" lang="en">Unisson gathers the ratings that several sources give to a film or a series. It computes a common rating, shows the calculation, and says whether the sources agree.</p>
+<p class="intro" lang="fr">Unisson réunit les notes que plusieurs sources donnent à un film ou à une série. Il en tire une note commune, montre le calcul, et dit si les sources sont d'accord.</p>
+<section>
+<h3 lang="en">Start</h3>
+<h3 lang="fr">Démarrer</h3>
+<p lang="en">You need Node 18.15 or later. Nothing to install.</p>
+<p lang="fr">Il faut Node 18.15 ou plus. Rien à installer.</p>
+<pre tabindex="0" role="region" aria-label="serveur/serveur.js"><code>cd site
+node serveur/serveur.js</code></pre>
+<p lang="en">Then open <code>http://127.0.0.1:8417/</code>. The site opens on a small sample of the catalogue, without the accounts. To run the whole site on the backend, see <code>site/essais-reels/LISEZMOI.md</code>.</p>
+<p lang="fr">Ouvrez ensuite <code>http://127.0.0.1:8417/</code>. Le site s'ouvre sur un petit échantillon du catalogue, sans les comptes. Pour le site entier sur le backend, voir <code>site/essais-reels/LISEZMOI.md</code>.</p>
+<img src="fiche.png" width="1280" height="860" alt="" data-alt-en="A film page: the common rating, the gap between the sources, then the AI summary" data-alt-fr="La fiche d'un film : la note commune, l'écart entre les sources, puis la synthèse par IA">
+</section>
+<section>
+<h3 lang="en">The main idea</h3>
+<h3 lang="fr">L'idée principale</h3>
+<p lang="en">A rating is only worth something if you can see where it comes from. In the review demo, a work with few reviews stays close to the general average: it starts as if it already had five average ratings.</p>
+<p lang="fr">Une note ne vaut que si l'on voit d'où elle vient. Dans la démonstration des critiques, une œuvre peu notée reste proche de la moyenne générale : elle part comme si elle avait déjà cinq notes moyennes.</p>
+<pre tabindex="0" role="region" aria-label="site/notes.js"><code>export const POIDS_A_PRIORI = 5;
+
+return nombre === 0 ? null : (poids * aPriori + somme) / (poids + nombre);</code></pre>
+<p class="source" lang="en">Two lines from <code>site/site/notes.js</code>.</p>
+<p class="source" lang="fr">Deux lignes tirées de <code>site/site/notes.js</code>.</p>
+<ul lang="en">
+  <li>The search forgives accents and small typing mistakes.</li>
+  <li>Each filter, each page has its own address.</li>
+  <li>The page makes no request to another website.</li>
+</ul>
+<ul lang="fr">
+  <li>La recherche pardonne les accents et les petites fautes.</li>
+  <li>Chaque filtre, chaque page a sa propre adresse.</li>
+  <li>La page ne fait aucune requête vers un autre site.</li>
+</ul>
+</section>
+<section>
+<h3 lang="en">Run the tests</h3>
+<h3 lang="fr">Lancer les essais</h3>
+<pre tabindex="0" role="region" aria-label="npm test"><code>npm test</code></pre>
+<p lang="en">From the folder <code>site</code>. They run without a browser, in about a minute.</p>
+<p lang="fr">Depuis le dossier <code>site</code>. Ils tournent sans navigateur, en une minute environ.</p>
+</section>
+<section>
+<h3 lang="en">Known limits</h3>
+<h3 lang="fr">Limites connues</h3>
+<ul lang="en">
+  <li>Accounts and reviews are not kept: the whole site runs on a disposable database, erased when it stops.</li>
+  <li>Few titles have an AI summary. The page says so when there is none.</li>
+  <li>The reviews of the demo are invented.</li>
+  <li>Few series have a rating in Wikidata.</li>
+  <li>Viewed in Edge only.</li>
+</ul>
+<ul lang="fr">
+  <li>Les comptes et les critiques ne se gardent pas : le site entier tourne sur une base jetable, effacée à l'arrêt.</li>
+  <li>Peu de titres ont une synthèse par IA. La page le dit quand il n'y en a pas.</li>
+  <li>Les avis de la démonstration sont inventés.</li>
+  <li>Peu de séries ont une note dans Wikidata.</li>
+  <li>Regardé dans Edge seulement.</li>
+</ul>
+</section>
+</article>
+</main>
+<footer>
+<details>
+<summary><span lang="en">The protections in place</span>
+<span lang="fr">Les protections en place</span></summary>
+<ul lang="en">
+  <li>Mandatory access rules, checked at compile time</li>
+  <li>Access control by the database, row by row</li>
+  <li>SQL queries written by the compiler only</li>
+  <li>Secrets never returned in a response</li>
+  <li>Passwords stored as hashes</li>
+  <li>Protected sessions and cookies</li>
+  <li>Request origin checks</li>
+  <li>Strict input validation</li>
+  <li>Limits on size, rate and time</li>
+  <li>Route code isolated in a WebAssembly module</li>
+  <li>File integrity check at startup</li>
+  <li>Log without passwords or request contents</li>
+  <li>Data displayed as text, never as markup</li>
+  <li>Strict content security policy</li>
+  <li>Very few dependencies</li>
+  <li>Secret scanning in continuous integration</li>
+</ul>
+<ul lang="fr">
+  <li>Règles d'accès obligatoires, vérifiées à la compilation</li>
+  <li>Contrôle des accès par la base, ligne par ligne</li>
+  <li>Requêtes SQL écrites par le compilateur seul</li>
+  <li>Secrets jamais rendus dans une réponse</li>
+  <li>Mots de passe gardés sous forme d'empreinte</li>
+  <li>Sessions et cookies protégés</li>
+  <li>Contrôle de l'origine des requêtes</li>
+  <li>Validation stricte des entrées</li>
+  <li>Limites de taille, de débit et de temps</li>
+  <li>Code des routes isolé dans un module WebAssembly</li>
+  <li>Contrôle de l'intégrité des fichiers au démarrage</li>
+  <li>Journal sans mot de passe ni contenu des requêtes</li>
+  <li>Affichage des données comme du texte, jamais comme du balisage</li>
+  <li>Politique de sécurité du contenu stricte</li>
+  <li>Très peu de dépendances</li>
+  <li>Recherche de secrets dans l'intégration continue</li>
+</ul>
+</details>
+<p lang="en">To go further, open <code>README.md</code>, <code>PASSATION.md</code> and <code>CONTRIBUTING.md</code> at the root of the repository. The code, the comments and the error messages are in French.</p>
+<p lang="fr">Pour aller plus loin, ouvrez <code>README.fr.md</code>, <code>PASSATION.fr.md</code> et <code>CONTRIBUTING.md</code> à la racine du dépôt. Le code, les commentaires et les messages d'erreur sont en français.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+// attendu: X001 ligne 11
+// Dans cette etape, une route qui lit une table ne prend pas de parametre : elle rend toutes les lignes que la regle
+// de lecture laisse voir. Filtrer par un parametre viendra plus tard.
+table Note {
+  id: Id
+  public: Bool
+  access read when public
+  access write when never
+  access delete when never
+}
+route GET /notes (n: Int<0..9>) -> List<Note> {
+  return Note.all()
+}

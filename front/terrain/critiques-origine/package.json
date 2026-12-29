@@ -1,0 +1,14 @@
+{
+  "name": "critiques-films",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototype d'un site de critiques de films et de séries, sans dépendance.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test tests/",
+    "site": "node serveur/serveur.js"
+  }
+}
